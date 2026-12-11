@@ -129,11 +129,56 @@ def render_body(body):
     return body
 
 
-def page(title, description, main, path, extra_head=""):
+
+def scene_file(slug):
+    return f"assets/img/scenes/{slug}.svg"
+
+
+def art_src(slug):
+    if slug in POST_PHOTO:
+        return POST_PHOTO[slug]
+    return scene_file(slug), ""
+
+
+def header(pre):
+    return f"""<header id="topbar">
+  <a class="logo" href="{pre}index.html">{icon('snowflake', 24, 'logo-ico')}<span>{html.escape(SITE_NAME)}</span></a>
+  <nav>
+    <a href="{pre}index.html#guides">המדריכים</a>
+    <a href="{pre}about.html">אודות</a>
+    <a class="ig-pill" href="{IG}" target="_blank" rel="noopener">{icon('instagram', 16, 'ig-ico')}<span>אינסטגרם</span></a>
+  </nav>
+</header>
+<div class="disclosure-bar">{DISCLOSURE_SHORT} <a href="{pre}disclosure.html">פרטים</a></div>"""
+
+
+def footer(pre):
+    tg_line = (f'<p>מעדיפים טלגרם? יש גם <a href="{TG}" target="_blank" rel="noopener">רשימת דילים בטלגרם</a>.</p>' if TG else "")
+    return f"""<footer class="wrapper style1 align-center site-foot">
+  <div class="inner">
+    <ul class="icons">
+      <li><a href="{IG}" class="icon brands style2 fa-instagram" target="_blank" rel="noopener"><span class="label">Instagram</span></a></li>
+    </ul>
+    {tg_line}
+    <p>{DISCLOSURE_SHORT}</p>
+    <p dir="ltr">{AMAZON_STATEMENT}</p>
+    <p class="small">המחירים, המשלוח ותקרת הפטור ממע"מ משתנים. תמיד בדקו את סל הקניות לפני התשלום. האתר אינו מייעץ ייעוץ מס או מכס.</p>
+    <p><a href="{pre}disclosure.html">גילוי נאות</a> · <a href="{pre}privacy.html">פרטיות</a> · <a href="{pre}about.html">אודות</a></p>
+    <p class="small">&copy; {CONFIG['year']} {html.escape(SITE_NAME)} · עיצוב: <a href="https://html5up.net" target="_blank" rel="noopener">HTML5 UP</a> (<a href="https://html5up.net/license" target="_blank" rel="noopener">CC BY 3.0</a>), מותאם לעברית</p>
+  </div>
+</footer>"""
+
+
+def page(title, description, sections, path):
+    pre = "../" if path.startswith("posts/") else ""
     canonical = f"{BASE_URL}/{path}" if BASE_URL else ""
     canon_tag = f'<link rel="canonical" href="{canonical}">' if canonical else ""
-    tg_line = (f'<span class="small-link">מעדיפים טלגרם? יש גם <a href="{TG}" target="_blank" rel="noopener">רשימת דילים בטלגרם</a>.</span>' if TG else "")
-    return f"""<!doctype html>
+    return f"""<!DOCTYPE HTML>
+<!--
+	Design based on Story by HTML5 UP
+	html5up.net | @ajlkn
+	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
+-->
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -147,42 +192,25 @@ def page(title, description, main, path, extra_head=""):
 <meta name="twitter:card" content="summary_large_image">
 {canon_tag}
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄</text></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{'../' if path.startswith('posts/') else ''}assets/style.css">
-{extra_head}
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{pre}assets/css/main.css">
+<link rel="stylesheet" href="{pre}assets/css/site.css">
+<noscript><link rel="stylesheet" href="{pre}assets/css/noscript.css"></noscript>
 </head>
-<body>
-<header class="site-header">
-  <div class="wrap header-row">
-    <a class="logo" href="{'../' if path.startswith('posts/') else ''}index.html">{icon('snowflake', 26, 'logo-ico')}<span>{html.escape(SITE_NAME)}</span></a>
-    <nav>
-      <a href="{'../' if path.startswith('posts/') else ''}index.html#guides">המדריכים</a>
-      <a href="{'../' if path.startswith('posts/') else ''}about.html">אודות</a>
-      <a class="tg" href="{IG}" target="_blank" rel="noopener">{icon('instagram', 16, 'ig-ico')} באינסטגרם</a>
-    </nav>
-  </div>
-</header>
-<div class="disclosure-bar"><div class="wrap">{DISCLOSURE_SHORT} <a href="{'../' if path.startswith('posts/') else ''}disclosure.html">פרטים</a></div></div>
-<main class="wrap">
-{main}
-</main>
-<footer class="site-footer">
-  <div class="wrap">
-    <div class="tg-box">
-      <strong>רוצים לראות את הדילים לפני כולם?</strong>
-      <span>סרטונים קצרים, השוואות ודילים חדשים 2-3 פעמים בשבוע, בלי שבת.</span>
-      <a class="btn btn-light" href="{IG}" target="_blank" rel="noopener">עקבו אחרי {IG_HANDLE} באינסטגרם</a>
-      {tg_line}
-    </div>
-    <p>{DISCLOSURE_SHORT}</p>
-    <p dir="ltr" class="ltr">{AMAZON_STATEMENT}</p>
-    <p>המחירים, המשלוח ותקרת הפטור ממע"מ משתנים. תמיד בדקו את סל הקניות לפני התשלום. האתר אינו מייעץ ייעוץ מס או מכס.</p>
-    <p><a href="{'../' if path.startswith('posts/') else ''}disclosure.html">גילוי נאות</a> · <a href="{'../' if path.startswith('posts/') else ''}privacy.html">פרטיות</a> · <a href="{'../' if path.startswith('posts/') else ''}about.html">אודות</a></p>
-    <p class="muted">© {CONFIG['year']} {html.escape(SITE_NAME)}</p>
-  </div>
-</footer>
+<body class="is-preload">
+<div id="wrapper" class="divided">
+{header(pre)}
+{sections}
+{footer(pre)}
+</div>
+<script src="{pre}assets/js/jquery.min.js"></script>
+<script src="{pre}assets/js/jquery.scrollex.min.js"></script>
+<script src="{pre}assets/js/jquery.scrolly.min.js"></script>
+<script src="{pre}assets/js/browser.min.js"></script>
+<script src="{pre}assets/js/breakpoints.min.js"></script>
+<script src="{pre}assets/js/util.js"></script>
+<script src="{pre}assets/js/main.js"></script>
 </body>
 </html>
 """
@@ -192,53 +220,72 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "posts").mkdir(parents=True)
-    shutil.copytree(ROOT / "assets", OUT / "assets")
+    shutil.copytree(ROOT / "assets", OUT / "assets", ignore=shutil.ignore_patterns("style-old.css"))
+    (OUT / "assets/img/scenes").mkdir(parents=True, exist_ok=True)
+    for slug, (_, theme) in POST_ART.items():
+        svg = scene(theme, 700, uid="x").replace('<svg class="scene"', '<svg xmlns="http://www.w3.org/2000/svg" class="scene"', 1)
+        svg = svg.replace('viewBox="0 0 1200 700"', 'viewBox="250 0 800 700"')
+        (OUT / scene_file(slug)).write_text(svg, encoding="utf-8")
+    for name, theme in [("home-gear", "dawn"), ("home-dest", "night"), ("home-ig", "dusk")]:
+        svg = scene(theme, 700, uid="x").replace('<svg class="scene"', '<svg xmlns="http://www.w3.org/2000/svg" class="scene"', 1)
+        svg = svg.replace('viewBox="0 0 1200 700"', 'viewBox="250 0 800 700"')
+        (OUT / scene_file(name)).write_text(svg, encoding="utf-8")
 
     posts = sorted((parse(p) for p in (CONTENT / "posts").glob("*.html")), key=lambda m: m["order"])
     for i, post in enumerate(posts):
         nxt = posts[(i + 1) % len(posts)]
         body = render_body(post["body"])
-        main = f"""
-<div class="post-banner">{banner_art(post['slug'], '../', 220, 'b')}<span class="badge">{icon(POST_ART[post['slug']][0], 54)}</span></div>
-<article class="post">
-  <p class="crumbs"><a href="../index.html">ראשי</a> / {html.escape(post['tag'])}</p>
-  <h1>{html.escape(post['title'])}</h1>
-  <p class="meta">עודכן: {post['updated']} · {html.escape(post['read'])} דקות קריאה</p>
-  <p class="lead">{html.escape(post['description'])}</p>
-  <div class="post-body">
+        src, alt = art_src(post["slug"])
+        sections = f"""
+<section class="banner style1 orient-left content-align-right image-position-center onload-image-fade-in onload-content-fade-left post-head">
+  <div class="content">
+    <p class="crumbs"><a href="../index.html">ראשי</a> / {html.escape(post['tag'])}</p>
+    <h1>{html.escape(post['title'])}</h1>
+    <p class="major">{html.escape(post['description'])}</p>
+    <p class="meta">{icon(POST_ART[post['slug']][0], 22, 'meta-ico')} עודכן: {post['updated']} · {html.escape(post['read'])} דקות קריאה</p>
+  </div>
+  <div class="image"><img src="../{src}" alt="{html.escape(alt)}"></div>
+</section>
+<section class="wrapper style1 post-wrap">
+  <div class="inner post-body">
   {body}
   </div>
-  <div class="cta">
-    <p><strong>הדילים החמים, ההשוואות והסרטונים עולים קודם לאינסטגרם.</strong> מחפשים משהו ספציפי? שלחו לנו הודעה שם.</p>
-    <a class="btn" href="{IG}" target="_blank" rel="noopener">עקבו אחרי {IG_HANDLE} באינסטגרם</a>
+</section>
+<section class="wrapper style1 align-center color1 invert onscroll-fade-in">
+  <div class="inner">
+    <h2>הדילים עולים קודם לאינסטגרם</h2>
+    <p>סרטונים קצרים, השוואות וקופונים חדשים 2-3 פעמים בשבוע. מחפשים משהו ספציפי? שלחו לנו הודעה שם.</p>
+    <ul class="actions special">
+      <li><a class="button primary" href="{IG}" target="_blank" rel="noopener">עקבו אחרי {IG_HANDLE}</a></li>
+      <li><a class="button" href="{nxt['slug']}.html">המדריך הבא: {html.escape(nxt['tag'])}</a></li>
+    </ul>
   </div>
-  <p class="next">המדריך הבא: <a href="{nxt['slug']}.html">{html.escape(nxt['title'])}</a></p>
-</article>"""
+</section>"""
         (OUT / "posts" / f"{post['slug']}.html").write_text(
-            page(f"{post['title']} | {SITE_NAME}", post["description"], main, f"posts/{post['slug']}.html"),
+            page(f"{post['title']} | {SITE_NAME}", post["description"], sections, f"posts/{post['slug']}.html"),
             encoding="utf-8",
         )
 
-    cards = "\n".join(
-        f"""<a class="card" href="posts/{p['slug']}.html">
-  <div class="card-art">{banner_art(p['slug'], '', 150, p['slug'][:6] + str(i), skier=False)}<span class="badge">{icon(POST_ART[p['slug']][0], 34)}</span></div>
-  <div class="card-body">
-  <span class="card-tag">{html.escape(p['tag'])}</span>
-  <h3>{html.escape(p['title'])}</h3>
+    gallery = "\n".join(
+        f"""<section class="guide">
+  <a href="posts/{p['slug']}.html" class="guide-img"><img src="{art_src(p['slug'])[0]}" alt="{html.escape(art_src(p['slug'])[1])}" loading="lazy"><span class="badge">{icon(POST_ART[p['slug']][0], 30)}</span></a>
+  <span class="tag">{html.escape(p['tag'])}</span>
+  <h3><a href="posts/{p['slug']}.html">{html.escape(p['title'])}</a></h3>
   <p>{html.escape(p['description'])}</p>
-  </div>
-</a>"""
-        for i, p in enumerate(posts)
+  <a href="posts/{p['slug']}.html" class="button small">לקריאה</a>
+</section>"""
+        for p in posts
     )
-    home = render_body((CONTENT / "home.html").read_text(encoding="utf-8")).replace("{{CARDS}}", cards)
+    home = render_body((CONTENT / "home.html").read_text(encoding="utf-8")).replace("{{GALLERY}}", gallery)
     (OUT / "index.html").write_text(
         page(f"{SITE_NAME} | ציוד סקי מאמזון בלי מכס", CONFIG["description"], home, "index.html"),
         encoding="utf-8",
     )
     for name, title in [("about", "אודות"), ("disclosure", "גילוי נאות"), ("privacy", "מדיניות פרטיות")]:
         body = render_body((CONTENT / f"{name}.html").read_text(encoding="utf-8"))
+        sections = f'<section class="wrapper style1 post-wrap simple-page"><div class="inner post-body">{body}</div></section>'
         (OUT / f"{name}.html").write_text(
-            page(f"{title} | {SITE_NAME}", f"{title} - {SITE_NAME}", f'<article class="post">{body}</article>', f"{name}.html"),
+            page(f"{title} | {SITE_NAME}", f"{title} - {SITE_NAME}", sections, f"{name}.html"),
             encoding="utf-8",
         )
 
