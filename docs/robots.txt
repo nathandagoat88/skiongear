@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nathandagoat88.github.io/skiongear/sitemap.xml
