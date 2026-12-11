@@ -13,6 +13,8 @@ import shutil
 from pathlib import Path
 from urllib.parse import quote_plus
 
+from art import icon, scene, SNOW_LAYER
+
 ROOT = Path(__file__).resolve().parent
 CONTENT = ROOT / "content"
 OUT = ROOT / "docs"
@@ -62,6 +64,25 @@ def amazon_href(pid):
 
 MISSING = set()
 
+POST_ART = {
+    "amazon-ski-gear-israel-guide": ("box", "day"),
+    "split-orders-under-75": ("coins", "gold"),
+    "camel-crown-ski-jacket": ("jacket", "dawn"),
+    "ski-pants-outdoor-ventures-vs-arctix": ("pants", "mint"),
+    "ski-gloves-trendoux-vs-mcti": ("glove", "dusk"),
+    "ski-goggles-guide": ("goggles", "day"),
+    "ski-helmet-guide": ("helmet", "night"),
+    "base-layers-guide": ("layers", "dawn"),
+    "sizing-guide": ("ruler", "mint"),
+    "first-ski-trip-checklist": ("checklist", "gold"),
+    "rent-or-buy": ("skis", "dusk"),
+    "bansko-gear-guide": ("mountain", "day"),
+    "gudauri-gear-guide": ("mountain", "night"),
+    "alps-gear-guide": ("mountain", "dawn"),
+}
+CAT_ICON = {"מעיל": "jacket", "מכנסיים": "pants", "כפפות": "glove", "משקפי סקי": "goggles",
+            "קסדה": "helmet", "שכבה תרמית": "layers", "אביזרים": "socks"}
+
 
 def product_card(pid):
     p = PRODUCTS[pid]
@@ -70,6 +91,8 @@ def product_card(pid):
         MISSING.add(pid)
     return f"""
 <div class="product" id="p-{pid}">
+  <div class="product-thumb">{icon(CAT_ICON.get(p['category'], 'snowflake'), 40)}</div>
+  <div class="product-main">
   <div class="product-top">
     <span class="product-cat">{html.escape(p['category'])}</span>
     <span class="product-range">טווח מחיר: {html.escape(p['range'])}</span>
@@ -79,11 +102,16 @@ def product_card(pid):
   <a class="btn" href="{html.escape(href)}" target="_blank" rel="sponsored nofollow noopener"
      data-product="{pid}">לצפייה במחיר העדכני באמזון ←</a>
   <p class="product-small">המחיר והזמינות משתנים. בדקו בעמוד המוצר שמופיע "No Import Charges" ושסכום המוצרים בהזמנה נשאר מתחת ל-$75.</p>
+  </div>
 </div>"""
 
 
 def render_body(body):
     body = re.sub(r"\[\[product:([a-z0-9-]+)\]\]", lambda m: product_card(m.group(1)), body)
+    body = re.sub(r"\{\{ICON:([a-z]+)\}\}", lambda m: icon(m.group(1), 40), body)
+    body = re.sub(r"\{\{SCENE:([a-z]+):([a-z0-9]+):(\d+)\}\}",
+                  lambda m: scene(m.group(1), int(m.group(3)), uid=m.group(2)), body)
+    body = body.replace("{{SNOW}}", SNOW_LAYER)
     body = body.replace("{{IG}}", IG).replace("{{IG_HANDLE}}", IG_HANDLE)
     return body
 
@@ -113,11 +141,11 @@ def page(title, description, main, path, extra_head=""):
 <body>
 <header class="site-header">
   <div class="wrap header-row">
-    <a class="logo" href="{'../' if path.startswith('posts/') else ''}index.html">❄ {html.escape(SITE_NAME)}</a>
+    <a class="logo" href="{'../' if path.startswith('posts/') else ''}index.html">{icon('snowflake', 26, 'logo-ico')}<span>{html.escape(SITE_NAME)}</span></a>
     <nav>
       <a href="{'../' if path.startswith('posts/') else ''}index.html#guides">המדריכים</a>
       <a href="{'../' if path.startswith('posts/') else ''}about.html">אודות</a>
-      <a class="tg" href="{IG}" target="_blank" rel="noopener">באינסטגרם</a>
+      <a class="tg" href="{IG}" target="_blank" rel="noopener">{icon('instagram', 16, 'ig-ico')} באינסטגרם</a>
     </nav>
   </div>
 </header>
@@ -156,6 +184,7 @@ def main():
         nxt = posts[(i + 1) % len(posts)]
         body = render_body(post["body"])
         main = f"""
+<div class="post-banner">{scene(POST_ART[post['slug']][1], 220, uid='b')}<span class="badge">{icon(POST_ART[post['slug']][0], 54)}</span></div>
 <article class="post">
   <p class="crumbs"><a href="../index.html">ראשי</a> / {html.escape(post['tag'])}</p>
   <h1>{html.escape(post['title'])}</h1>
@@ -177,11 +206,14 @@ def main():
 
     cards = "\n".join(
         f"""<a class="card" href="posts/{p['slug']}.html">
+  <div class="card-art">{scene(POST_ART[p['slug']][1], 150, skier=False, uid=p['slug'][:6] + str(i))}<span class="badge">{icon(POST_ART[p['slug']][0], 34)}</span></div>
+  <div class="card-body">
   <span class="card-tag">{html.escape(p['tag'])}</span>
   <h3>{html.escape(p['title'])}</h3>
   <p>{html.escape(p['description'])}</p>
+  </div>
 </a>"""
-        for p in posts
+        for i, p in enumerate(posts)
     )
     home = render_body((CONTENT / "home.html").read_text(encoding="utf-8")).replace("{{CARDS}}", cards)
     (OUT / "index.html").write_text(
@@ -204,6 +236,8 @@ def main():
         )
         (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE_URL}/sitemap.xml\n", encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
+    if CONFIG.get("custom_domain"):
+        (OUT / "CNAME").write_text(CONFIG["custom_domain"] + "\n", encoding="utf-8")
 
     print(f"Built {len(posts)} posts + 4 pages into {OUT}")
     if MISSING:

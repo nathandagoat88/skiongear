@@ -93,3 +93,91 @@ h2.section { margin-top: 34px; }
   .post h1 { font-size: 1.5rem; }
 }
 .site-footer .btn-light { color: var(--ink); }
+
+/* ---------- visual refresh ---------- */
+body { background: linear-gradient(180deg, #eef5fb 0, #f7fafd 600px); }
+.site-header { position: sticky; top: 0; z-index: 20; background: rgba(15, 34, 51, .92); backdrop-filter: blur(8px); }
+.logo { display: inline-flex; align-items: center; gap: 8px; letter-spacing: .3px; }
+.logo-ico { color: #8fd0ff; }
+nav a.tg { display: inline-flex; align-items: center; gap: 6px; background: linear-gradient(45deg, #f9a33f, #e8563a, #c13584, #833ab4); }
+.ig-ico { stroke-width: 4; }
+
+.full-bleed { width: 100vw; margin-inline: calc(50% - 50vw); }
+.scene { display: block; width: 100%; height: 100%; }
+
+.hero { position: relative; padding: 0; min-height: 520px; overflow: hidden; display: flex; align-items: center; color: #fff; }
+.hero > .scene { position: absolute; inset: 0; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10, 20, 40, 0) 20%, rgba(10, 20, 40, .55) 100%); }
+.hero-inner { position: relative; z-index: 2; padding-top: 40px; padding-bottom: 120px; width: 100%; }
+.hero h1 { font-size: 2.6rem; line-height: 1.2; margin: 12px 0; text-shadow: 0 2px 18px rgba(0, 0, 0, .35); }
+.hero p { color: #f1f5fb; max-width: 560px; font-size: 1.12rem; text-shadow: 0 1px 8px rgba(0, 0, 0, .4); }
+.eyebrow { display: inline-block; background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .35); padding: 4px 12px; border-radius: 999px; font-size: .85rem; }
+.hero-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.btn-big { font-size: 1.05rem; padding: 13px 22px; background: var(--accent); box-shadow: 0 8px 22px rgba(232, 86, 58, .35); }
+.btn-big:hover { background: #cf4429; }
+.btn-ghost { background: rgba(255, 255, 255, .15); border: 1px solid rgba(255, 255, 255, .6); }
+.btn-ghost:hover { background: rgba(255, 255, 255, .28); }
+
+.snowfall { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.snowfall i { position: absolute; top: -10px; background: #fff; border-radius: 50%; animation: fall linear infinite; }
+@keyframes fall { to { transform: translate3d(-40px, 560px, 0); } }
+@media (prefers-reduced-motion: reduce) { .snowfall { display: none; } }
+
+.steps { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: -70px; }
+.step { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 10px 30px rgba(15, 34, 51, .12); display: flex; flex-direction: column; gap: 4px; }
+.step b { font-size: 1.3rem; color: var(--blue-dark); }
+.step span:last-child { color: var(--muted); font-size: .93rem; line-height: 1.55; }
+.step-ico { width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: var(--ice); color: var(--blue); margin-bottom: 6px; }
+
+.section-title { font-size: 1.6rem; margin: 48px 0 16px; position: relative; padding-right: 16px; }
+.section-title::before { content: ""; position: absolute; right: 0; top: 8px; bottom: 8px; width: 5px; border-radius: 4px; background: linear-gradient(var(--accent), var(--blue)); }
+
+.gear-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.gear-strip a { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px 6px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); font-weight: 500; transition: .15s; }
+.gear-strip a .icon { color: var(--blue); }
+.gear-strip a:hover { background: var(--blue); color: #fff; transform: translateY(-3px); }
+.gear-strip a:hover .icon { color: #fff; }
+
+.dest { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.dest-card { position: relative; height: 200px; border-radius: 18px; overflow: hidden; text-decoration: none; box-shadow: 0 8px 24px rgba(15, 34, 51, .12); transition: transform .15s; }
+.dest-card:hover { transform: translateY(-3px); }
+.dest-card .scene { position: absolute; inset: 0; }
+.dest-text { position: absolute; top: 14px; right: 16px; color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, .45); display: flex; flex-direction: column; }
+.dest-text b { font-size: 1.6rem; }
+
+.card { padding: 0; overflow: hidden; border-radius: 18px; }
+.card-art { position: relative; height: 120px; overflow: hidden; }
+.card-art .scene { position: absolute; inset: 0; }
+.card-body { padding: 14px 16px 18px; }
+.badge { position: absolute; z-index: 2; bottom: -1px; left: 16px; width: 60px; height: 60px; background: #fff; border-radius: 16px 16px 0 0; display: grid; place-items: center; color: var(--blue-dark); }
+
+.post-banner { position: relative; height: 220px; border-radius: 18px; overflow: hidden; margin-top: 24px; box-shadow: 0 8px 24px rgba(15, 34, 51, .12); }
+.post-banner .scene { position: absolute; inset: 0; }
+.post-banner .badge { width: 88px; height: 80px; left: 26px; border-radius: 20px 20px 0 0; }
+.post-banner + .post { margin-top: -14px; position: relative; border-top-left-radius: 0; border-top-right-radius: 0; }
+
+.product { display: flex; gap: 14px; align-items: flex-start; border: 1px solid var(--line); background: linear-gradient(180deg, #fff, #f6fbff); box-shadow: 0 4px 14px rgba(15, 34, 51, .06); }
+.product-thumb { flex: 0 0 72px; height: 72px; border-radius: 16px; background: linear-gradient(135deg, #dff0ff, #b9dcf7); color: var(--blue-dark); display: grid; place-items: center; }
+.product-main { flex: 1; min-width: 0; }
+.product .btn { background: var(--accent); }
+.product .btn:hover { background: #cf4429; }
+
+.ig-band { margin-top: 30px; background: linear-gradient(120deg, #833ab4, #c13584 40%, #e8563a 75%, #f9a33f); color: #fff; }
+.ig-inner { display: flex; align-items: center; gap: 18px; padding-top: 28px; padding-bottom: 28px; flex-wrap: wrap; }
+.ig-inner div { flex: 1; min-width: 220px; display: flex; flex-direction: column; }
+.ig-inner b { font-size: 1.3rem; }
+.ig-big .icon { width: 56px; height: 56px; }
+.ig-band + * { margin-top: 0; }
+
+@media (max-width: 760px) {
+  .steps { grid-template-columns: 1fr; margin-top: -60px; }
+  .gear-strip { grid-template-columns: repeat(3, 1fr); }
+  .dest { grid-template-columns: 1fr; }
+  .dest-card { height: 150px; }
+  .hero { min-height: 480px; }
+  .hero h1 { font-size: 1.9rem; }
+  .hero::after { background: rgba(10, 20, 40, .35); }
+  .post-banner { height: 150px; }
+  .product-thumb { flex-basis: 52px; height: 52px; }
+  .product-thumb .icon { width: 30px; height: 30px; }
+}
