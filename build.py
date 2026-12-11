@@ -80,6 +80,19 @@ POST_ART = {
     "gudauri-gear-guide": ("mountain", "night"),
     "alps-gear-guide": ("mountain", "dawn"),
 }
+POST_PHOTO = {
+    "amazon-ski-gear-israel-guide": ("assets/img/skier-red.jpg", "גולש סקי במעיל אדום יורד במדרון מושלג"),
+    "first-ski-trip-checklist": ("assets/img/hero-sm.jpg", "גולש סקי בשלג טרי בשקיעה"),
+}
+
+
+def banner_art(slug, prefix, height, uid, skier=True):
+    if slug in POST_PHOTO:
+        src, alt = POST_PHOTO[slug]
+        return f'<img class="photo" src="{prefix}{src}" alt="{html.escape(alt)}" loading="lazy">'
+    return scene(POST_ART[slug][1], height, skier=skier, uid=uid)
+
+
 CAT_ICON = {"מעיל": "jacket", "מכנסיים": "pants", "כפפות": "glove", "משקפי סקי": "goggles",
             "קסדה": "helmet", "שכבה תרמית": "layers", "אביזרים": "socks"}
 
@@ -130,6 +143,8 @@ def page(title, description, main, path, extra_head=""):
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(description)}">
 <meta property="og:locale" content="he_IL">
+<meta property="og:image" content="{BASE_URL}/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 {canon_tag}
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -184,7 +199,7 @@ def main():
         nxt = posts[(i + 1) % len(posts)]
         body = render_body(post["body"])
         main = f"""
-<div class="post-banner">{scene(POST_ART[post['slug']][1], 220, uid='b')}<span class="badge">{icon(POST_ART[post['slug']][0], 54)}</span></div>
+<div class="post-banner">{banner_art(post['slug'], '../', 220, 'b')}<span class="badge">{icon(POST_ART[post['slug']][0], 54)}</span></div>
 <article class="post">
   <p class="crumbs"><a href="../index.html">ראשי</a> / {html.escape(post['tag'])}</p>
   <h1>{html.escape(post['title'])}</h1>
@@ -206,7 +221,7 @@ def main():
 
     cards = "\n".join(
         f"""<a class="card" href="posts/{p['slug']}.html">
-  <div class="card-art">{scene(POST_ART[p['slug']][1], 150, skier=False, uid=p['slug'][:6] + str(i))}<span class="badge">{icon(POST_ART[p['slug']][0], 34)}</span></div>
+  <div class="card-art">{banner_art(p['slug'], '', 150, p['slug'][:6] + str(i), skier=False)}<span class="badge">{icon(POST_ART[p['slug']][0], 34)}</span></div>
   <div class="card-body">
   <span class="card-tag">{html.escape(p['tag'])}</span>
   <h3>{html.escape(p['title'])}</h3>
