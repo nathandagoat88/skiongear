@@ -76,6 +76,8 @@ POST_ART = {
     "sizing-guide": ("ruler", "mint"),
     "first-ski-trip-checklist": ("checklist", "gold"),
     "rent-or-buy": ("skis", "dusk"),
+    "ski-gear-under-75": ("coins", "day"),
+    "ski-boots-guide": ("skis", "mint"),
     "bansko-gear-guide": ("mountain", "day"),
     "gudauri-gear-guide": ("mountain", "night"),
     "alps-gear-guide": ("mountain", "dawn"),
@@ -94,7 +96,7 @@ def banner_art(slug, prefix, height, uid, skier=True):
 
 
 CAT_ICON = {"מעיל": "jacket", "מכנסיים": "pants", "כפפות": "glove", "משקפי סקי": "goggles",
-            "קסדה": "helmet", "שכבה תרמית": "layers", "אביזרים": "socks"}
+            "קסדה": "helmet", "שכבה תרמית": "layers", "אביזרים": "socks", "נעלי סקי": "skis"}
 
 
 def product_card(pid):
