@@ -102,13 +102,15 @@ def product_card(pid):
     href, real = amazon_href(pid)
     if not real:
         MISSING.add(pid)
+    checked = CONFIG.get("prices_checked", "")
+    checked_line = f' <span class="product-checked">(נבדק ב-{html.escape(checked)})</span>' if checked else ""
     return f"""
 <div class="product" id="p-{pid}">
-  <div class="product-thumb">{icon(CAT_ICON.get(p['category'], 'snowflake'), 40)}</div>
+  <div class="product-thumb">{icon(p.get('icon', CAT_ICON.get(p['category'], 'snowflake')), 40)}</div>
   <div class="product-main">
   <div class="product-top">
     <span class="product-cat">{html.escape(p['category'])}</span>
-    <span class="product-range">טווח מחיר: {html.escape(p['range'])}</span>
+    <span class="product-range">טווח מחיר: {html.escape(p['range'])}{checked_line}</span>
   </div>
   <h3 class="product-name">{html.escape(p['name'])}</h3>
   <p class="product-note">{p['note']}</p>
@@ -169,7 +171,25 @@ def footer(pre):
 </footer>"""
 
 
-def page(title, description, sections, path):
+HE_MONTHS = {"ינואר": 1, "פברואר": 2, "מרץ": 3, "אפריל": 4, "מאי": 5, "יוני": 6,
+             "יולי": 7, "אוגוסט": 8, "ספטמבר": 9, "אוקטובר": 10, "נובמבר": 11, "דצמבר": 12}
+
+
+def iso_date(meta):
+    if meta.get("updated_iso"):
+        return meta["updated_iso"]
+    m = re.match(r"(\S+)\s+(\d{4})", meta.get("updated", ""))
+    if m and m.group(1) in HE_MONTHS:
+        return f"{m.group(2)}-{HE_MONTHS[m.group(1)]:02d}-01"
+    return ""
+
+
+def read_minutes(body):
+    words = len(re.sub(r"<[^>]+>", " ", body).split())
+    return max(2, round(words / 180))
+
+
+def page(title, description, sections, path, extra_head=""):
     pre = "../" if path.startswith("posts/") else ""
     canonical = f"{BASE_URL}/{path}" if BASE_URL else ""
     canon_tag = f'<link rel="canonical" href="{canonical}">' if canonical else ""
@@ -190,6 +210,7 @@ def page(title, description, sections, path):
 <meta property="og:locale" content="he_IL">
 <meta property="og:image" content="{BASE_URL}/assets/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
+{extra_head}
 {canon_tag}
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄</text></svg>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -242,7 +263,7 @@ def main():
     <p class="crumbs"><a href="../index.html">ראשי</a> / {html.escape(post['tag'])}</p>
     <h1>{html.escape(post['title'])}</h1>
     <p class="major">{html.escape(post['description'])}</p>
-    <p class="meta">{icon(POST_ART[post['slug']][0], 22, 'meta-ico')} עודכן: {post['updated']} · {html.escape(post['read'])} דקות קריאה</p>
+    <p class="meta">{icon(POST_ART[post['slug']][0], 22, 'meta-ico')} עודכן: {post['updated']} · {read_minutes(body)} דקות קריאה</p>
   </div>
   <div class="image"><img src="../{src}" alt="{html.escape(alt)}"></div>
 </section>
@@ -261,13 +282,23 @@ def main():
     </ul>
   </div>
 </section>"""
+        ld = json.dumps({
+            "@context": "https://schema.org", "@type": "Article",
+            "headline": post["title"], "description": post["description"],
+            "inLanguage": "he", "dateModified": iso_date(post),
+            "author": {"@type": "Organization", "name": SITE_NAME, "url": BASE_URL},
+            "publisher": {"@type": "Organization", "name": SITE_NAME},
+            "mainEntityOfPage": f"{BASE_URL}/posts/{post['slug']}.html",
+        }, ensure_ascii=False)
+        extra = (f'<meta property="og:type" content="article">\n'
+                 f'<script type="application/ld+json">{ld}</script>')
         (OUT / "posts" / f"{post['slug']}.html").write_text(
-            page(f"{post['title']} | {SITE_NAME}", post["description"], sections, f"posts/{post['slug']}.html"),
+            page(f"{post['title']} | {SITE_NAME}", post["description"], sections, f"posts/{post['slug']}.html", extra),
             encoding="utf-8",
         )
 
     gallery = "\n".join(
-        f"""<section class="guide">
+        f"""<section class="guide" data-tag="{html.escape(p['tag'])}">
   <a href="posts/{p['slug']}.html" class="guide-img"><img src="{art_src(p['slug'])[0]}" alt="{html.escape(art_src(p['slug'])[1])}" loading="lazy"><span class="badge">{icon(POST_ART[p['slug']][0], 30)}</span></a>
   <span class="tag">{html.escape(p['tag'])}</span>
   <h3><a href="posts/{p['slug']}.html">{html.escape(p['title'])}</a></h3>
@@ -289,9 +320,28 @@ def main():
             encoding="utf-8",
         )
 
-    urls = ["index.html", "about.html", "disclosure.html", "privacy.html"] + [f"posts/{p['slug']}.html" for p in posts]
+    notfound = f"""
+<section class="wrapper style1 align-center">
+  <div class="inner">
+    <h1>אופס, הדף הזה ירד מהמסלול</h1>
+    <p class="major">הקישור שחיפשתם לא קיים או שהדף עבר מקום. הנה הדרך חזרה למדריכים:</p>
+    <ul class="actions special">
+      <li><a class="button primary" href="index.html#guides">לכל המדריכים</a></li>
+      <li><a class="button" href="posts/amazon-ski-gear-israel-guide.html">המדריך המלא למתחילים</a></li>
+    </ul>
+  </div>
+</section>"""
+    (OUT / "404.html").write_text(
+        page(f"הדף לא נמצא | {SITE_NAME}", "הדף שחיפשתם לא קיים. חזרו למדריכי ציוד הסקי.", notfound, "404.html"),
+        encoding="utf-8",
+    )
+
+    urls = [("index.html", "2026-12-18"), ("about.html", "2026-12-18"), ("disclosure.html", "2026-12-18"), ("privacy.html", "2026-12-18")] + \
+           [(f"posts/{p['slug']}.html", iso_date(p)) for p in posts]
     if BASE_URL:
-        sm = "\n".join(f"  <url><loc>{BASE_URL}/{u}</loc></url>" for u in urls)
+        sm = "\n".join(
+            f"  <url><loc>{BASE_URL}/{u}</loc>" + (f"<lastmod>{d}</lastmod>" if d else "") + "</url>"
+            for u, d in urls)
         (OUT / "sitemap.xml").write_text(
             f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sm}\n</urlset>\n',
             encoding="utf-8",

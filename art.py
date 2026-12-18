@@ -15,6 +15,7 @@ _I = {
     "skis": '<path d="M14 6l26 50M24 6l26 50"/><path d="M12 8c0-3 4-3 4 0M22 8c0-3 4-3 4 0"/><path d="M20 26l8-4M24 34l8-4"/><path d="M46 8l-8 48"/><circle cx="45" cy="16" r="3"/>',
     "snowflake": '<path d="M32 6v52M9.5 19l45 26M9.5 45l45-26"/><path d="M26 10l6 6 6-6M26 54l6-6 6 6M10 27l8-2-2-8M54 37l-8 2 2 8M10 37l8 2-2 8M54 27l-8-2 2-8"/>',
     "socks": '<path d="M20 6h18v28l10 10c4 4 4 10 0 13s-9 2-12-1L22 42c-2-2-2-4-2-7z"/><path d="M20 14h18"/>',
+    "balaclava": '<path d="M32 6c12 0 20 9 20 22v30H12V28c0-13 8-22 20-22z"/><ellipse cx="32" cy="28" rx="11" ry="8"/><path d="M12 44h40M12 51h40"/>',
     "instagram": '<rect x="8" y="8" width="48" height="48" rx="14"/><circle cx="32" cy="32" r="11"/><circle cx="46" cy="18" r="2.5"/>',
     "box": '<path d="M8 20l24-12 24 12v26L32 58 8 46z"/><path d="M8 20l24 12 24-12M32 32v26"/><path d="M20 14l24 12"/>',
 }

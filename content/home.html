@@ -68,9 +68,36 @@
   <div class="inner">
     <h2>כל המדריכים</h2>
     <p>14 מדריכים בעברית, מהמעיל הראשון ועד הטיסה לגודאורי.</p>
+    <div class="filter-chips" role="group" aria-label="סינון מדריכים לפי נושא">
+      <button type="button" class="chip is-active" data-filter="all">הכל</button>
+      <button type="button" class="chip" data-filter="חיסכון">חיסכון</button>
+      <button type="button" class="chip" data-filter="מעילים">מעילים</button>
+      <button type="button" class="chip" data-filter="מכנסיים">מכנסיים</button>
+      <button type="button" class="chip" data-filter="כפפות">כפפות</button>
+      <button type="button" class="chip" data-filter="משקפי סקי">משקפי סקי</button>
+      <button type="button" class="chip" data-filter="קסדות">קסדות</button>
+      <button type="button" class="chip" data-filter="שכבות">שכבות</button>
+      <button type="button" class="chip" data-filter="יעדים">יעדים</button>
+    </div>
     <div class="items style1 medium onscroll-fade-in guide-grid">
 {{GALLERY}}
     </div>
+    <script>
+    (function () {
+      var chips = document.querySelectorAll('.filter-chips .chip');
+      var guides = document.querySelectorAll('.guide-grid .guide');
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          chips.forEach(function (c) { c.classList.remove('is-active'); });
+          chip.classList.add('is-active');
+          var f = chip.getAttribute('data-filter');
+          guides.forEach(function (g) {
+            g.style.display = (f === 'all' || g.getAttribute('data-tag') === f) ? '' : 'none';
+          });
+        });
+      });
+    })();
+    </script>
   </div>
 </section>
 
