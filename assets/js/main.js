@@ -21,10 +21,11 @@
 		});
 
 	// Play initial animations on page load.
-		$window.on('load', function() {
+		// Start intro animations as soon as the HTML is ready, not after every image/font has loaded.
+		$(function() {
 			window.setTimeout(function() {
 				$body.removeClass('is-preload');
-			}, 100);
+			}, 50);
 		});
 
 	// Browser fixes.
@@ -126,8 +127,8 @@
 	// Items.
 		$('.items')
 			.scrollex({
-				top:		'30vh',
-				bottom:		'30vh',
+				top:		'10vh',
+				bottom:		'10vh',
 				delay:		50,
 				initialize:	function() {
 					$(this).addClass('is-inactive');

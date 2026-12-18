@@ -107,3 +107,35 @@ ul, ol { padding-right: 1.25em; padding-left: 0; }
   .post-head h1 { font-size: 1.9em; }
   .post-head .meta { justify-content: flex-start; }
 }
+
+/* --- visual fixes (Dec 2026) --- */
+
+/* RTL: Story draws column dividers with border-left for LTR, so in Hebrew they landed on the outer edge
+   and the gap between the first two columns had none. Mirror them to border-right. */
+html[dir="rtl"] .items.style1 > * { border-left-width: 0 !important; border-right-width: 1px; }
+html[dir="rtl"] .items.style1.medium > *:nth-child(3n + 1) { border-right-width: 0; }
+@media screen and (max-width: 980px) {
+  html[dir="rtl"] .items.style1.medium > *:nth-child(3n + 1) { border-right-width: 1px; }
+  html[dir="rtl"] .items.style1.medium > *:nth-child(2n + 1) { border-right-width: 0; }
+}
+@media screen and (max-width: 480px) {
+  html[dir="rtl"] .items.style1.medium > * { border-right-width: 0 !important; }
+}
+
+/* Guide cards: same-height cards with the "לקריאה" button pinned to the bottom of each card,
+   and an incomplete last row lines up under the columns instead of floating in the middle. */
+.guide-grid.items.style1 { justify-content: flex-start; }
+.guide-grid .guide > .inner { flex: 1; display: flex; flex-direction: column; align-items: flex-start; width: 100%; }
+.guide-grid .guide .button { margin-top: auto; margin-bottom: 2em; }
+
+/* Reveal animations: no 2+ second stagger on the 14-card grid, and a shorter fade overall. */
+.items.onscroll-fade-in > * > .inner { transition-duration: .5s !important; }
+.guide-grid.onscroll-fade-in > * > .inner { transition-delay: 0s !important; }
+.guide-grid.onscroll-fade-in > *:nth-child(2) > .inner { transition-delay: .08s !important; }
+.guide-grid.onscroll-fade-in > *:nth-child(3) > .inner { transition-delay: .16s !important; }
+
+/* Respect reduced-motion settings: show everything immediately. */
+@media (prefers-reduced-motion: reduce) {
+  *, *:before, *:after { transition: none !important; animation: none !important; }
+  .is-inactive *, body.is-preload * { opacity: 1 !important; transform: none !important; }
+}
