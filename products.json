@@ -41,12 +41,12 @@
     "link_backup": "https://www.amazon.com/dp/B01J7TIRRM"
   },
   "outdoormaster-goggles": {
-    "name": "OutdoorMaster משקפי סקי עם עדשה מתחלפת",
+    "name": "OutdoorMaster PRO משקפי סקי עם עדשה מתחלפת",
     "category": "משקפי סקי",
     "range": "₪80-180 לפני משלוח",
     "search": "OutdoorMaster ski goggles",
     "note": "משקפי OTG שאפשר ללבוש מעל משקפי ראייה, עם הגנת UV400 ואפשרות להחליף עדשה. מהמשקפיים התקציביים הכי מוכרים באמזון.",
-    "link": ""
+    "link": "https://www.amazon.com/dp/B07TVMNQ9Z"
   },
   "odoland-helmet": {
     "name": "Odoland קסדת סקי (סט עם משקפיים)",
@@ -54,15 +54,15 @@
     "range": "₪100-200 לפני משלוח",
     "search": "Odoland ski helmet goggles set",
     "note": "לרוב נמכרת כסט קסדה + משקפיים, מה שהופך אותה לפתרון מהיר וזול למתחילים. בדקו שהסט כולו נשאר מתחת לתקרת הפטור.",
-    "link": ""
+    "link": "https://www.amazon.com/dp/B08CHDKLC4"
   },
   "kelvin-helmet": {
     "name": "OutdoorMaster Kelvin II קסדת סקי",
     "category": "קסדה",
     "range": "₪150-250 לפני משלוח",
     "search": "OutdoorMaster Kelvin II ski helmet",
-    "note": "קסדה קלה עם פתחי אוורור מתכווננים, גלגלת התאמה מאחור ותאימות טובה למשקפי OutdoorMaster.",
-    "link": ""
+    "note": "קסדה קלה עם 14 פתחי אוורור, גלגלת התאמה מאחור ותאימות טובה למשקפי OutdoorMaster.",
+    "link": "https://www.amazon.com/dp/B0CLGH1XVC"
   },
   "retrospec-helmet": {
     "name": "Retrospec קסדת סקי וסנובורד",
@@ -70,7 +70,7 @@
     "range": "₪130-250 לפני משלוח",
     "search": "Retrospec ski snowboard helmet",
     "note": "קסדה פשוטה ונוחה עם ריפוד אוזניים נשלף. בדקו בעמוד המוצר אם הדגם הספציפי כולל MIPS.",
-    "link": ""
+    "link": "https://www.amazon.com/dp/B09G8Q34MK"
   },
   "tsla-thermal": {
     "name": "TSLA סט תרמי (חולצה + מכנס)",
@@ -78,7 +78,7 @@
     "range": "₪60-130 לפני משלוח",
     "search": "TSLA thermal underwear set fleece lined",
     "note": "סט שכבה ראשונה עם פנים פליז רך. זול, חם ומתייבש מהר יותר מכותנה.",
-    "link": ""
+    "link": "https://www.amazon.com/dp/B07NZNQFQ9"
   },
   "achiou-balaclava": {
     "name": "Achiou בלקלבה / כיסוי פנים לסקי",
@@ -86,14 +86,16 @@
     "range": "עד ₪60 לפני משלוח",
     "search": "Achiou balaclava ski mask",
     "note": "כיסוי פנים וצוואר דק שנכנס מתחת לקסדה. קטן, זול, ומושלם להשלמת הזמנה לרף המשלוח החינמי.",
-    "link": ""
+    "link": "https://www.amazon.com/dp/B07PFGMG5F",
+    "icon": "balaclava"
   },
   "merino-socks": {
-    "name": "גרבי סקי מצמר מרינו",
+    "name": "גרבי סקי מצמר מרינו של OutdoorMaster",
     "category": "אביזרים",
     "range": "₪40-100 לפני משלוח",
     "search": "merino wool ski socks",
-    "note": "גרבי סקי ארוכות מצמר מרינו: חמות, לא מסריחות אחרי יום, ולא יוצרות שפשופים בתוך המגף.",
-    "link": ""
+    "note": "גרבי סקי ארוכות (מעל השוק) עם 30% צמר מרינו: חמות, לא מסריחות אחרי יום, ולא יוצרות שפשופים בתוך המגף.",
+    "link": "https://www.amazon.com/dp/B0B682G99Z",
+    "icon": "socks"
   }
 }
