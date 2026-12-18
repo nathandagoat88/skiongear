@@ -99,16 +99,22 @@ CAT_ICON = {"מעיל": "jacket", "מכנסיים": "pants", "כפפות": "glov
             "קסדה": "helmet", "שכבה תרמית": "layers", "אביזרים": "socks", "נעלי סקי": "skis"}
 
 
-def product_card(pid):
+def product_card(pid, prefix="../"):
     p = PRODUCTS[pid]
     href, real = amazon_href(pid)
     if not real:
         MISSING.add(pid)
     checked = CONFIG.get("prices_checked", "")
     checked_line = f' <span class="product-checked">(נבדק ב-{html.escape(checked)})</span>' if checked else ""
+    if p.get("image"):
+        thumb = (f'<div class="product-thumb has-img">'
+                 f'<img src="{prefix}{html.escape(p["image"])}" alt="{html.escape(p["name"])}" '
+                 f'loading="lazy" width="800" height="800"></div>')
+    else:
+        thumb = f'<div class="product-thumb">{icon(p.get("icon", CAT_ICON.get(p["category"], "snowflake")), 40)}</div>'
     return f"""
 <div class="product" id="p-{pid}">
-  <div class="product-thumb">{icon(p.get('icon', CAT_ICON.get(p['category'], 'snowflake')), 40)}</div>
+  {thumb}
   <div class="product-main">
   <div class="product-top">
     <span class="product-cat">{html.escape(p['category'])}</span>
@@ -123,8 +129,8 @@ def product_card(pid):
 </div>"""
 
 
-def render_body(body):
-    body = re.sub(r"\[\[product:([a-z0-9-]+)\]\]", lambda m: product_card(m.group(1)), body)
+def render_body(body, prefix=""):
+    body = re.sub(r"\[\[product:([a-z0-9-]+)\]\]", lambda m: product_card(m.group(1), prefix), body)
     body = re.sub(r"\{\{ICON:([a-z]+)\}\}", lambda m: icon(m.group(1), 40), body)
     body = re.sub(r"\{\{SCENE:([a-z]+):([a-z0-9]+):(\d+)\}\}",
                   lambda m: scene(m.group(1), int(m.group(3)), uid=m.group(2)), body)
@@ -257,7 +263,7 @@ def main():
     posts = sorted((parse(p) for p in (CONTENT / "posts").glob("*.html")), key=lambda m: m["order"])
     for i, post in enumerate(posts):
         nxt = posts[(i + 1) % len(posts)]
-        body = render_body(post["body"])
+        body = render_body(post["body"], "../")
         src, alt = art_src(post["slug"])
         sections = f"""
 <section class="banner style1 orient-left content-align-right image-position-center onload-image-fade-in onload-content-fade-left post-head">
