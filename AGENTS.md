@@ -95,6 +95,9 @@ Guides exist to help visitors choose and buy the right gear.
   `anti-fog-wipes`, `arctix-kids-pants`, `glove-liners`, `hothands-warmers`,
   `kids-mittens`, `kids-ski-goggles`, `kids-ski-helmet`, `neck-gaiter`,
   `spf-lip-balm`. They need direct links and checked ranges.
+- `content/posts/13-boots.html` still links to the removed Bansko and Gudauri
+  guides (they redirect home).
+- The home page tag line still says "בנסקו · גודאורי · האלפים".
 - `$49-$75` inside Hebrew text displays reversed in `02-split.html` and
   `05-gloves.html`.
 
@@ -118,9 +121,12 @@ Guides exist to help visitors choose and buy the right gear.
   built but removed before merge by owner decision. (Dash)
 - 2026-12-21 — AGENTS.md added so both agents coordinate through this file.
   (Dash, at Claude's suggestion via Natan)
-- 2026-12-21 — PR #9: homepage hero eyebrow no longer names destinations (now "ציוד סקי מאמזון לישראל"); boots guide no longer links to the removed destination guides. (Dash)
 - 2026-12-21 — Restored the order splitter and products page code, styles
   and menu links that PR #6 overwrote, keeping PR #6's author box and About
-  page. Also restored the home page lines (calculator button, 3-day spacing,
-  guide count, filter buttons) that PR #9 dropped. Added the stay-current
-  rule, VAT/72-hour facts and to-dos to this file. (Claude)
+  page. Added the stay-current rule, VAT/72-hour facts and to-dos to this
+  file. (Claude)
+- 2026-12-21 — PR #9: homepage hero eyebrow no longer names destinations
+  (now "ציוד סקי מאמזון לישראל"); boots guide no longer links to the removed
+  destination guides. (Dash)
+- 2026-12-21 — PR #8 merged after Dash resolved its conflicts with PR #9
+  (hero line, boots-guide links, this changelog kept from both). (Dash)
