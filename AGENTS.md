@@ -68,3 +68,5 @@ Guides exist to help visitors choose and buy the right gear.
   built but removed before merge by owner decision. (Dash)
 - 2026-12-21 — AGENTS.md added so both agents coordinate through this file.
   (Dash, at Claude's suggestion via Natan)
+
+- 2026-12-21 — PR #8: homepage hero eyebrow no longer names destinations (now "ציוד סקי מאמזון לישראל"); boots guide no longer links to the removed destination guides. (Dash)
