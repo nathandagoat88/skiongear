@@ -78,6 +78,8 @@ POST_ART = {
     "rent-or-buy": ("skis", "dusk"),
     "ski-gear-under-75": ("coins", "day"),
     "ski-boots-guide": ("skis", "mint"),
+    "small-add-ons-free-shipping": ("socks", "gold"),
+    "kids-ski-gear-amazon": ("helmet", "day"),
     "bansko-gear-guide": ("mountain", "day"),
     "gudauri-gear-guide": ("mountain", "night"),
     "alps-gear-guide": ("mountain", "dawn"),
@@ -96,7 +98,7 @@ def banner_art(slug, prefix, height, uid, skier=True):
 
 
 CAT_ICON = {"מעיל": "jacket", "מכנסיים": "pants", "כפפות": "glove", "משקפי סקי": "goggles",
-            "קסדה": "helmet", "שכבה תרמית": "layers", "אביזרים": "socks", "נעלי סקי": "skis"}
+            "קסדה": "helmet", "שכבה תרמית": "layers", "אביזרים": "socks", "נעלי סקי": "skis", "ילדים": "jacket"}
 
 
 def product_card(pid, prefix="../"):
@@ -105,7 +107,7 @@ def product_card(pid, prefix="../"):
     if not real:
         MISSING.add(pid)
     checked = CONFIG.get("prices_checked", "")
-    checked_line = f' <span class="product-checked">(נבדק ב-{html.escape(checked)})</span>' if checked else ""
+    checked_line = f' <span class="product-checked">(נבדק ב-{html.escape(checked)})</span>' if checked and not p.get("unchecked") else ""
     if p.get("image"):
         thumb = (f'<div class="product-thumb has-img">'
                  f'<img src="{prefix}{html.escape(p["image"])}" alt="{html.escape(p["name"])}" '
@@ -155,7 +157,8 @@ def header(pre):
   <a class="logo" href="{pre}index.html">{icon('snowflake', 24, 'logo-ico')}<span>{html.escape(SITE_NAME)}</span></a>
   <nav>
     <a href="{pre}index.html#guides">המדריכים</a>
-    <a href="{pre}about.html">אודות</a>
+    <a href="{pre}products.html">המוצרים</a>
+    <a href="{pre}split-calculator.html">מחשבון פיצול</a>
     <a class="ig-pill" href="{IG}" target="_blank" rel="noopener">{icon('instagram', 16, 'ig-ico')}<span>אינסטגרם</span></a>
   </nav>
 </header>
@@ -197,7 +200,7 @@ def read_minutes(body):
     return max(2, round(words / 180))
 
 
-def page(title, description, sections, path, extra_head=""):
+def page(title, description, sections, path, extra_head="", scripts=()):
     pre = "../" if path.startswith("posts/") else ""
     canonical = f"{BASE_URL}/{path}" if BASE_URL else ""
     canon_tag = f'<link rel="canonical" href="{canonical}">' if canonical else ""
@@ -240,9 +243,77 @@ def page(title, description, sections, path, extra_head=""):
 <script src="{pre}assets/js/breakpoints.min.js"></script>
 <script src="{pre}assets/js/util.js"></script>
 <script src="{pre}assets/js/main.js"></script>
+{"".join(f'<script src="{pre}assets/js/{js}"></script>' for js in scripts)}
 </body>
 </html>
 """
+
+
+PRICE_BANDS = [("small", "פריטים קטנים להשלמה"), ("medium", "פריטים בינוניים"), ("large", "פריטים גדולים"), ("vat", "מעל התקרה (עם מע\"מ)")]
+
+
+def price_band(p):
+    if p.get("band"):
+        return p["band"]
+    rng = p["range"]
+    nums = [int(n) for n in re.findall(r"\d+", rng.replace(",", ""))]
+    top = max(nums) if nums else 0
+    if "מע" in rng or top > 400:
+        return "vat"
+    if top <= 120:
+        return "small"
+    if top <= 200:
+        return "medium"
+    return "large"
+
+
+def products_page(posts):
+    used = {}
+    for post in posts:
+        for pid in re.findall(r"\[\[product:([a-z0-9-]+)\]\]", post["body"]):
+            used.setdefault(pid, [])
+            if post["slug"] not in [x[0] for x in used[pid]]:
+                used[pid].append((post["slug"], post["tag"], post["title"]))
+    cat_order = list(CAT_ICON)
+    pids = sorted(PRODUCTS, key=lambda k: (cat_order.index(PRODUCTS[k]["category"]) if PRODUCTS[k]["category"] in cat_order else 99))
+    cats = []
+    for k in pids:
+        if PRODUCTS[k]["category"] not in cats:
+            cats.append(PRODUCTS[k]["category"])
+    items = []
+    for pid in pids:
+        p = PRODUCTS[pid]
+        guides = used.get(pid, [])
+        g_html = ""
+        if guides:
+            links = " · ".join(f'<a href="posts/{slug}.html">{html.escape(title)}</a>' for slug, _, title in guides[:3])
+            g_html = f'<p class="prod-guides">במדריך: {links}</p>'
+        card = product_card(pid, "")
+        card = card.replace('<p class="product-small">', g_html + '<p class="product-small">', 1) if g_html else card
+        items.append(f'<div class="prod-item" data-cat="{html.escape(p["category"])}" data-band="{price_band(p)}">{card}</div>')
+    cat_chips = "".join(f'<button type="button" class="chip" data-cat="{html.escape(c)}">{html.escape(c)}</button>' for c in cats)
+    band_chips = "".join(f'<button type="button" class="chip" data-band="{b}">{label}</button>' for b, label in PRICE_BANDS)
+    return f"""
+<section class="wrapper style1 tool-head">
+  <div class="inner">
+    <p class="crumbs"><a href="index.html">ראשי</a> / המוצרים</p>
+    <h1>כל המוצרים</h1>
+    <p class="major">כל הציוד שהמלצנו עליו במדריכים, במקום אחד. סננו לפי סוג הפריט, או לפי כמה מקום הוא תופס בהזמנה של $49-$75. פריטים קטנים טובים להשלמה כשחסרים כמה דולרים למשלוח חינם.</p>
+    <p class="prod-count">{len(pids)} מוצרים · טווחי המחירים בשקלים, לפני משלוח. <a href="split-calculator.html">יש לכם סל מוכן? חלקו אותו להזמנות במחשבון ←</a></p>
+  </div>
+</section>
+<section class="wrapper style1 tool-wrap">
+  <div class="inner">
+    <div class="prod-filters" id="small">
+      <div class="filter-chips" role="group" aria-label="סינון לפי סוג"><span class="fl">סוג:</span><button type="button" class="chip is-active" data-cat="all">הכל</button>{cat_chips}</div>
+      <div class="filter-chips" role="group" aria-label="סינון לפי גודל בהזמנה"><span class="fl">בהזמנה:</span><button type="button" class="chip is-active" data-band="all">הכל</button>{band_chips}</div>
+    </div>
+    <p class="prod-empty" hidden>אין מוצרים שמתאימים לשני הסינונים. נסו לבחור "הכל" באחד מהם.</p>
+    <div class="prod-grid">
+{chr(10).join(items)}
+    </div>
+  </div>
+</section>"""
 
 
 def main():
@@ -341,6 +412,22 @@ def main():
             encoding="utf-8",
         )
 
+    # Order splitter
+    calc = parse(CONTENT / "split-calculator.html")
+    (OUT / "split-calculator.html").write_text(
+        page(f"{calc['title']} | {SITE_NAME}", calc["description"], render_body(calc["body"]),
+             "split-calculator.html", scripts=("splitter.js",)),
+        encoding="utf-8",
+    )
+
+    # All products
+    (OUT / "products.html").write_text(
+        page(f"כל המוצרים: ציוד סקי מאמזון בהזמנה בלי מע\"מ | {SITE_NAME}",
+             "כל ציוד הסקי שהמלצנו עליו במקום אחד: מעילים, מכנסיים, כפפות, משקפיים, קסדות ושכבות, עם סינון לפי קטגוריה ולפי גודל הפריט בהזמנה.",
+             products_page(posts), "products.html", scripts=("products.js",)),
+        encoding="utf-8",
+    )
+
     notfound = f"""
 <section class="wrapper style1 align-center">
   <div class="inner">
@@ -357,7 +444,7 @@ def main():
         encoding="utf-8",
     )
 
-    urls = [("index.html", "2026-12-18"), ("about.html", "2026-12-18"), ("disclosure.html", "2026-12-18"), ("privacy.html", "2026-12-18")] + \
+    urls = [("index.html", "2026-12-18"), ("about.html", "2026-12-18"), ("disclosure.html", "2026-12-18"), ("privacy.html", "2026-12-18"), ("products.html", "2026-12-21"), ("split-calculator.html", "2026-12-21")] + \
            [(f"posts/{p['slug']}.html", iso_date(p)) for p in posts]
     if BASE_URL:
         sm = "\n".join(

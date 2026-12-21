@@ -1,0 +1,126 @@
+<!DOCTYPE HTML>
+<!--
+	Design based on Story by HTML5 UP
+	html5up.net | @ajlkn
+	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
+-->
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מחשבון פיצול הזמנות מאמזון: כל הזמנה בין $49 ל-$75 | skiongear</title>
+<meta name="description" content="הכניסו את המחירים מסל הקניות באמזון, והמחשבון יחלק אותם להזמנות שכל אחת נשארת מתחת לתקרת הפטור ממע&quot;מ ($75) ועוברת את רף המשלוח החינמי (~$49).">
+<meta property="og:title" content="מחשבון פיצול הזמנות מאמזון: כל הזמנה בין $49 ל-$75 | skiongear">
+<meta property="og:description" content="הכניסו את המחירים מסל הקניות באמזון, והמחשבון יחלק אותם להזמנות שכל אחת נשארת מתחת לתקרת הפטור ממע&quot;מ ($75) ועוברת את רף המשלוח החינמי (~$49).">
+<meta property="og:locale" content="he_IL">
+<meta property="og:image" content="https://skiongear.com/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="canonical" href="https://skiongear.com/split-calculator.html">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄</text></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/site.css">
+<noscript><link rel="stylesheet" href="assets/css/noscript.css"></noscript>
+</head>
+<body class="is-preload">
+<div id="wrapper" class="divided">
+<header id="topbar">
+  <a class="logo" href="index.html"><svg class="logo-ico" width="24" height="24" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 6v52M9.5 19l45 26M9.5 45l45-26"/><path d="M26 10l6 6 6-6M26 54l6-6 6 6M10 27l8-2-2-8M54 37l-8 2 2 8M10 37l8 2-2 8M54 27l-8-2 2-8"/></svg><span>skiongear</span></a>
+  <nav>
+    <a href="index.html#guides">המדריכים</a>
+    <a href="products.html">המוצרים</a>
+    <a href="split-calculator.html">מחשבון פיצול</a>
+    <a class="ig-pill" href="https://www.instagram.com/skiongear.co/" target="_blank" rel="noopener"><svg class="ig-ico" width="16" height="16" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="14"/><circle cx="32" cy="32" r="11"/><circle cx="46" cy="18" r="2.5"/></svg><span>אינסטגרם</span></a>
+  </nav>
+</header>
+<div class="disclosure-bar">הקישורים לאמזון באתר הם קישורי שותפים: אם תקנו דרכם, אני מקבל עמלה קטנה, בלי שום תוספת למחיר שלכם. <a href="disclosure.html">פרטים</a></div>
+<section class="wrapper style1 tool-head">
+  <div class="inner">
+    <p class="crumbs"><a href="index.html">ראשי</a> / כלים</p>
+    <h1>מחשבון פיצול הזמנות</h1>
+    <p class="major">כתבו את המחירים מסל הקניות באמזון, בדולרים. המחשבון יחלק אותם להזמנות שכל אחת נשארת עד $75 (תקרת הפטור ממע"מ, נכון לדצמבר 2026) ועוברת את ה-$49 של המשלוח החינמי, כשזה אפשרי.</p>
+  </div>
+</section>
+
+<section class="wrapper style1 tool-wrap">
+  <div class="inner">
+    <div id="splitter" class="splitter">
+      <div class="sp-input">
+        <div class="sp-toolbar">
+          <h2>הסל שלכם</h2>
+          <div class="sp-actions">
+            <button type="button" class="button small" data-example>מלאו דוגמה</button>
+            <button type="button" class="button small" data-clear>ניקוי</button>
+          </div>
+        </div>
+        <div class="sp-rows" data-rows></div>
+        <button type="button" class="button small sp-add" data-add>+ הוספת פריט</button>
+        <details class="sp-settings">
+          <summary>הגדרות</summary>
+          <div class="sp-settings-grid">
+            <label>תקרת הפטור ממע"מ ($)<input type="number" name="cap" value="75" min="1" step="1" dir="ltr"></label>
+            <label>רף משלוח חינם ($)<input type="number" name="min" value="49" min="0" step="1" dir="ltr"></label>
+            <label>ימים בין הזמנות<input type="number" name="gap" value="3" min="1" max="14" step="1" dir="ltr"></label>
+          </div>
+          <p class="sp-note">התקרה והרף משתנים מדי פעם. אם אמזון או רשות המסים מעדכנים אותם, שנו כאן.</p>
+        </details>
+        <p class="sp-privacy">🔒 הכל מחושב בדפדפן שלכם. שום דבר לא נשלח לשום מקום.</p>
+      </div>
+      <div class="sp-output" aria-live="polite">
+        <h2>ההזמנות</h2>
+        <div data-result><noscript><p>המחשבון צריך JavaScript כדי לעבוד.</p></noscript></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrapper style1 post-wrap">
+  <div class="inner post-body">
+    <h2>איך להשתמש בזה</h2>
+    <ol>
+      <li>שימו באמזון בסל את כל מה שאתם רוצים לקנות, במידה ובצבע הנכונים (המחיר משתנה לפעמים לפי מידה וצבע).</li>
+      <li>העתיקו לכאן את המחיר של כל פריט, אחרי קופון אם יש. אם קונים שניים מאותו פריט, שנו את הכמות.</li>
+      <li>המחשבון מחפש את החלוקה עם הכי מעט הזמנות מתחת לרף המשלוח החינמי, ואחר כך עם הכי מעט הזמנות בכלל.</li>
+      <li>בצעו את ההזמנות אחת אחרי השנייה, עם כמה ימים ביניהן (הסבר בהמשך). בכל הזמנה בדקו בקופה שלא מופיע "Import Fees Deposit".</li>
+    </ol>
+
+    <h2>למה כמה ימים בין הזמנה להזמנה</h2>
+    <p>לפי כללי היבוא האישי, כמה חבילות מאותו ספק לאותו אדם שנשלחות בהפרש של עד 72 שעות עלולות להיחשב כמשלוח אחד שפוצל. במקרה כזה המע"מ מחושב לפי הסכום של כל החבילות יחד, ולא לפי כל חבילה לחוד. לכן המחשבון משאיר כברירת מחדל 3 ימים בין הזמנות. הכי בטוח לבצע כל הזמנה רק אחרי שהקודמת כבר יצאה למשלוח.</p>
+
+    <h2>מה נחשב בתוך ה-$75</h2>
+    <ul>
+      <li><strong>ערך המוצרים בדולרים</strong>, אחרי הנחה. לא המחיר בשקלים שאמזון מציגה לפי השער שלה.</li>
+      <li><strong>דמי משלוח:</strong> כשהמשלוח חינם, אין מה לחשב. כשמשלמים משלוח, המקורות לא מסכימים אם הוא נכלל בתקרה, אז הכי בטוח שהמוצרים ודמי המשלוח יחד לא יעברו $75.</li>
+      <li><strong>מעל $75</strong> משלמים 18% מע"מ על כל הסכום, ולא רק על מה שמעל התקרה.</li>
+    </ul>
+    <div class="tip">💡 חסרים כמה דולרים כדי להגיע ל-$49? ב<a href="products.html#small">עמוד המוצרים</a> יש פריטים קטנים וזולים שמתאימים בדיוק להשלמה. ולשיטה המלאה, קראו את <a href="posts/split-orders-under-75.html">המדריך לפיצול הזמנות</a>.</div>
+    <p class="small-print">המחשבון הוא כלי עזר ולא ייעוץ מס או מכס. התקרה, רף המשלוח החינמי והכללים משתנים. לפני כל תשלום, בדקו את סיכום ההזמנה באמזון.</p>
+  </div>
+</section>
+
+<footer class="wrapper style1 align-center site-foot">
+  <div class="inner">
+    <ul class="icons">
+      <li><a href="https://www.instagram.com/skiongear.co/" class="icon brands style2 fa-instagram" target="_blank" rel="noopener"><span class="label">Instagram</span></a></li>
+    </ul>
+    
+    <p>הקישורים לאמזון באתר הם קישורי שותפים: אם תקנו דרכם, אני מקבל עמלה קטנה, בלי שום תוספת למחיר שלכם.</p>
+    <p dir="ltr">As an Amazon Associate I earn from qualifying purchases.</p>
+    <p class="small">המחירים, המשלוח ותקרת הפטור ממע"מ משתנים. תמיד בדקו את סל הקניות לפני התשלום. האתר אינו מייעץ ייעוץ מס או מכס.</p>
+    <p><a href="disclosure.html">גילוי נאות</a> · <a href="privacy.html">פרטיות</a> · <a href="about.html">אודות</a></p>
+    <p class="small">&copy; 2026 skiongear · עיצוב: <a href="https://html5up.net" target="_blank" rel="noopener">HTML5 UP</a> (<a href="https://html5up.net/license" target="_blank" rel="noopener">CC BY 3.0</a>), מותאם לעברית</p>
+  </div>
+</footer>
+</div>
+<script src="assets/js/jquery.min.js"></script>
+<script src="assets/js/jquery.scrollex.min.js"></script>
+<script src="assets/js/jquery.scrolly.min.js"></script>
+<script src="assets/js/browser.min.js"></script>
+<script src="assets/js/breakpoints.min.js"></script>
+<script src="assets/js/util.js"></script>
+<script src="assets/js/main.js"></script>
+<script src="assets/js/splitter.js"></script>
+</body>
+</html>

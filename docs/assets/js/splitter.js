@@ -1,0 +1,282 @@
+/* skiongear order splitter
+   Visitors type the prices from their Amazon cart. The tool groups the items into orders that each stay
+   at or under the VAT-exemption cap ($75) and, where possible, reach the free-shipping minimum (~$49).
+   Exact search for up to 15 items (subset DP), best-fit heuristic above that. No data leaves the browser. */
+(function () {
+  'use strict';
+
+  var root = document.getElementById('splitter');
+  if (!root) return;
+
+  var EXACT_LIMIT = 15;
+  var STORE_KEY = 'skiongear-splitter-v1';
+  var EXAMPLE = [
+    { name: 'מעיל סקי', price: '44.99', qty: 1 },
+    { name: 'מכנסי סקי', price: '39.99', qty: 1 },
+    { name: 'כפפות', price: '19.99', qty: 1 },
+    { name: 'משקפי סקי', price: '27.99', qty: 1 },
+    { name: 'בלקלבה', price: '9.99', qty: 1 },
+    { name: 'גרבי מרינו (זוג)', price: '14.99', qty: 2 }
+  ];
+
+  var rowsEl = root.querySelector('[data-rows]');
+  var resultEl = root.querySelector('[data-result]');
+  var capEl = root.querySelector('[name="cap"]');
+  var minEl = root.querySelector('[name="min"]');
+  var gapEl = root.querySelector('[name="gap"]');
+
+  function $(tag, attrs, html) {
+    var el = document.createElement(tag);
+    if (attrs) for (var k in attrs) el.setAttribute(k, attrs[k]);
+    if (html != null) el.innerHTML = html;
+    return el;
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function money(n) { return '$' + n.toFixed(2); }
+  function parsePrice(s) {
+    s = String(s || '').replace(/[^\d.,]/g, '');
+    if (s.indexOf('.') === -1) s = s.replace(',', '.'); else s = s.replace(/,/g, '');
+    var n = parseFloat(s);
+    return isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null;
+  }
+  function num(el, dflt) { var n = parseFloat(el.value); return isFinite(n) && n > 0 ? n : dflt; }
+
+  /* ---------- rows ---------- */
+  function addRow(item) {
+    item = item || { name: '', price: '', qty: 1 };
+    var i = rowsEl.children.length + 1;
+    var row = $('div', { 'class': 'sp-row' });
+    row.innerHTML =
+      '<label class="sp-name"><span class="sp-lbl">פריט</span>' +
+      '<input type="text" name="name" placeholder="למשל: כפפות" value="' + esc(item.name) + '" aria-label="שם הפריט ' + i + '"></label>' +
+      '<label class="sp-price"><span class="sp-lbl">מחיר ($)</span>' +
+      '<input type="text" name="price" inputmode="decimal" dir="ltr" placeholder="0.00" value="' + esc(item.price) + '" aria-label="מחיר בדולרים לפריט ' + i + '"></label>' +
+      '<label class="sp-qty"><span class="sp-lbl">כמות</span>' +
+      '<input type="number" name="qty" min="1" max="20" step="1" dir="ltr" value="' + (item.qty || 1) + '" aria-label="כמות לפריט ' + i + '"></label>' +
+      '<button type="button" class="sp-del" aria-label="מחיקת הפריט">✕</button>';
+    rowsEl.appendChild(row);
+    return row;
+  }
+  function readItems() {
+    var out = [], bad = 0;
+    Array.prototype.forEach.call(rowsEl.children, function (row, idx) {
+      var name = row.querySelector('[name="name"]').value.trim();
+      var rawPrice = row.querySelector('[name="price"]').value.trim();
+      var price = parsePrice(rawPrice);
+      var qty = Math.max(1, Math.min(20, parseInt(row.querySelector('[name="qty"]').value, 10) || 1));
+      row.classList.toggle('is-bad', !!rawPrice && price === null);
+      if (!rawPrice && !name) return;
+      if (price === null) { bad++; return; }
+      for (var q = 0; q < qty; q++) {
+        out.push({ name: name || ('פריט ' + (idx + 1)), price: price, unit: qty > 1 ? (q + 1) + '/' + qty : '' });
+      }
+    });
+    return { items: out, bad: bad };
+  }
+  function save() {
+    try {
+      var rows = Array.prototype.map.call(rowsEl.children, function (row) {
+        return { name: row.querySelector('[name="name"]').value, price: row.querySelector('[name="price"]').value,
+                 qty: row.querySelector('[name="qty"]').value };
+      });
+      localStorage.setItem(STORE_KEY, JSON.stringify({ rows: rows, cap: capEl.value, min: minEl.value, gap: gapEl.value }));
+    } catch (e) { /* storage unavailable: fine */ }
+  }
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+      if (s && s.rows && s.rows.length) {
+        s.rows.forEach(addRow);
+        if (s.cap) capEl.value = s.cap;
+        if (s.min) minEl.value = s.min;
+        if (s.gap) gapEl.value = s.gap;
+        return true;
+      }
+    } catch (e) { /* ignore */ }
+    return false;
+  }
+
+  /* ---------- packing ---------- */
+  // Cost of one order, compared lexicographically when summed:
+  // [orders below the free-shipping minimum, number of orders, total dollars missing to reach the minimum]
+  function exactSplit(prices, cap, min) {
+    var n = prices.length, N = 1 << n;
+    var sum = new Float64Array(N);
+    for (var m = 1; m < N; m++) {
+      var low = m & -m, bit = 31 - Math.clz32(low);
+      sum[m] = sum[m ^ low] + prices[bit];
+    }
+    var bu = new Int32Array(N), bo = new Int32Array(N), bs = new Float64Array(N), pick = new Int32Array(N);
+    for (m = 1; m < N; m++) {
+      var lowBit = m & -m, rest = m ^ lowBit;
+      var bestU = 1e9, bestO = 1e9, bestS = 1e18, bestPick = 0;
+      var sub = rest;
+      while (true) {
+        var S = sub | lowBit, s = sum[S];
+        if (s <= cap + 1e-9) {
+          var R = m ^ S;
+          var u = bu[R] + (s < min - 1e-9 ? 1 : 0);
+          var o = bo[R] + 1;
+          var sh = bs[R] + (s < min ? min - s : 0);
+          if (u < bestU || (u === bestU && (o < bestO || (o === bestO && sh < bestS - 1e-9)))) {
+            bestU = u; bestO = o; bestS = sh; bestPick = S;
+          }
+        }
+        if (sub === 0) break;
+        sub = (sub - 1) & rest;
+      }
+      bu[m] = bestU; bo[m] = bestO; bs[m] = bestS; pick[m] = bestPick;
+    }
+    var groups = [], cur = N - 1;
+    while (cur) {
+      var g = [], P = pick[cur];
+      for (var b = 0; b < n; b++) if (P & (1 << b)) g.push(b);
+      groups.push(g);
+      cur ^= P;
+    }
+    return groups;
+  }
+  function heuristicSplit(prices, cap, min) {
+    var idx = prices.map(function (p, i) { return i; }).sort(function (a, b) { return prices[b] - prices[a]; });
+    var bins = [];
+    idx.forEach(function (i) {
+      var best = -1, bestLeft = 1e9;
+      bins.forEach(function (bin, k) {
+        var left = cap - bin.sum - prices[i];
+        if (left >= -1e-9 && left < bestLeft) { best = k; bestLeft = left; }
+      });
+      if (best === -1) bins.push({ sum: prices[i], items: [i] });
+      else { bins[best].sum += prices[i]; bins[best].items.push(i); }
+    });
+    // Try to lift orders below the minimum by moving single items out of orders that can spare them.
+    for (var pass = 0; pass < 3; pass++) {
+      bins.forEach(function (low) {
+        if (low.sum >= min) return;
+        bins.forEach(function (donor) {
+          if (donor === low || low.sum >= min) return;
+          donor.items.slice().forEach(function (i) {
+            if (low.sum >= min) return;
+            var p = prices[i];
+            if (low.sum + p <= cap && donor.sum - p >= min) {
+              donor.items.splice(donor.items.indexOf(i), 1); donor.sum -= p;
+              low.items.push(i); low.sum += p;
+            }
+          });
+        });
+      });
+    }
+    return bins.filter(function (b) { return b.items.length; }).map(function (b) { return b.items; });
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    var cap = num(capEl, 75), min = Math.min(num(minEl, 49), cap), gap = Math.round(num(gapEl, 3));
+    var read = readItems(), items = read.items;
+    save();
+    if (!items.length) {
+      resultEl.innerHTML = '<p class="sp-empty">הוסיפו את המחירים מסל הקניות באמזון (בדולרים), ונחלק אותם להזמנות.</p>';
+      return;
+    }
+    var over = items.filter(function (it) { return it.price > cap; });
+    var fit = items.filter(function (it) { return it.price <= cap; });
+    var prices = fit.map(function (it) { return it.price; });
+    var groups = !fit.length ? [] : (fit.length <= EXACT_LIMIT ? exactSplit(prices, cap, min) : heuristicSplit(prices, cap, min));
+
+    var orders = groups.map(function (g) {
+      var its = g.map(function (i) { return fit[i]; }).sort(function (a, b) { return b.price - a.price; });
+      var s = its.reduce(function (t, it) { return t + it.price; }, 0);
+      return { items: its, sum: Math.round(s * 100) / 100 };
+    }).sort(function (a, b) { return b.sum - a.sum; });
+    over.forEach(function (it) { orders.push({ items: [it], sum: it.price, over: true }); });
+
+    var total = items.reduce(function (t, it) { return t + it.price; }, 0);
+    var okCount = orders.filter(function (o) { return !o.over && o.sum >= min; }).length;
+    var lowCount = orders.filter(function (o) { return !o.over && o.sum < min; }).length;
+
+    var html = '';
+    if (read.bad) html += '<p class="sp-warn">⚠️ יש ' + read.bad + ' מחירים שלא הצלחנו לקרוא (סומנו באדום). כתבו מספר בלבד, למשל 24.99.</p>';
+    html += '<div class="sp-summary"><strong>' + items.length + ' פריטים, ' + money(total) + ' בסך הכל → ' +
+      orders.length + (orders.length === 1 ? ' הזמנה' : ' הזמנות') + '</strong>';
+    var bits = [];
+    if (okCount) bits.push('✅ ' + okCount + ' בחלון ' + money(min) + '–' + money(cap));
+    if (lowCount) bits.push('🟡 ' + lowCount + ' מתחת לרף המשלוח החינמי');
+    if (over.length) bits.push('🔴 ' + over.length + ' פריטים מעל ' + money(cap) + ' לבד');
+    html += '<span>' + bits.join(' · ') + '</span></div>';
+
+    html += '<ol class="sp-orders">';
+    orders.forEach(function (o, k) {
+      var day = 1 + k * gap;
+      var cls = o.over ? 'is-over' : (o.sum < min ? 'is-low' : 'is-ok');
+      var status;
+      if (o.over) {
+        status = 'הפריט לבד עובר את ' + money(cap) + '. ישולם 18% מע"מ על כל הסכום (בערך ' + money(o.sum * 0.18) +
+          '). אמזון תציג את זה כ-"Import Fees Deposit" בקופה.';
+      } else if (o.sum < min) {
+        var need = min - o.sum, room = cap - o.sum;
+        status = 'חסרים ' + money(need) + ' למשלוח חינם. אפשר להוסיף פריט קטן שעולה ' + money(need) + '–' + money(room) +
+          ' (<a href="products.html#small">פריטים קטנים להשלמה</a>), או לשלם משלוח. אם משלמים משלוח, כדאי שגם המוצרים יחד עם דמי המשלוח לא יעברו ' + money(cap) + '.';
+      } else {
+        status = 'בתוך החלון: משלוח חינם (על מוצרים שמסומנים לכך) ובלי מע"מ. נשאר מקום ל-' + money(cap - o.sum) + '.';
+      }
+      html += '<li class="sp-order ' + cls + '"><div class="sp-order-head"><span class="sp-order-title">הזמנה ' + (k + 1) +
+        (orders.length > 1 ? ' <span class="sp-day">· יום ' + day + '</span>' : '') + '</span>' +
+        '<span class="sp-order-sum" dir="ltr">' + money(o.sum) + '</span></div>' +
+        '<div class="sp-bar"><span style="width:' + Math.min(100, o.sum / cap * 100).toFixed(1) + '%"></span>' +
+        '<i style="right:' + (min / cap * 100).toFixed(1) + '%" title="רף משלוח חינם"></i></div><ul>';
+      o.items.forEach(function (it) {
+        html += '<li><span>' + esc(it.name) + (it.unit ? ' <small>(' + it.unit + ')</small>' : '') + '</span><span dir="ltr">' + money(it.price) + '</span></li>';
+      });
+      html += '</ul><p class="sp-status">' + status + '</p></li>';
+    });
+    html += '</ol>';
+
+    if (orders.length > 1) {
+      html += '<div class="tip sp-gap">📅 <strong>מרווח של ' + gap + ' ימים בין הזמנות.</strong> כמה חבילות מאותו ספק לאותו אדם שנשלחות בהפרש של עד 72 שעות ' +
+        'עלולות להיחשב כמשלוח אחד, ואז המע"מ מחושב על הסכום של כולן יחד. בצעו כל הזמנה אחרי שהקודמת כבר יצאה למשלוח, ולפחות ' +
+        gap + ' ימים אחריה.</div>';
+    }
+    if (fit.length > EXACT_LIMIT) {
+      html += '<p class="sp-note">עם יותר מ-' + EXACT_LIMIT + ' פריטים החלוקה מחושבת בשיטה מהירה ולא בבדיקה של כל האפשרויות. היא טובה, אבל לא תמיד הכי טובה.</p>';
+    }
+    resultEl.innerHTML = html;
+  }
+
+  /* ---------- events ---------- */
+  var timer;
+  function schedule() { clearTimeout(timer); timer = setTimeout(render, 150); }
+  root.addEventListener('input', schedule);
+  root.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.classList.contains('sp-del')) {
+      t.closest('.sp-row').remove();
+      if (!rowsEl.children.length) addRow();
+      render();
+    } else if (t.hasAttribute('data-add')) {
+      addRow().querySelector('[name="name"]').focus();
+    } else if (t.hasAttribute('data-example')) {
+      rowsEl.innerHTML = '';
+      EXAMPLE.forEach(addRow);
+      render();
+    } else if (t.hasAttribute('data-clear')) {
+      rowsEl.innerHTML = '';
+      addRow(); addRow(); addRow();
+      render();
+    }
+  });
+  root.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.matches('.sp-row input')) {
+      e.preventDefault();
+      var row = e.target.closest('.sp-row');
+      var next = row.nextElementSibling || addRow();
+      next.querySelector('[name="name"]').focus();
+    }
+  });
+
+  if (!load()) { addRow(); addRow(); addRow(); }
+  root.classList.add('is-ready');
+  render();
+})();
