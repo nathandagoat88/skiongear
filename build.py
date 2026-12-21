@@ -260,7 +260,20 @@ def main():
         svg = svg.replace('viewBox="0 0 1200 700"', 'viewBox="250 0 800 700"')
         (OUT / scene_file(name)).write_text(svg, encoding="utf-8")
 
-    posts = sorted((parse(p) for p in (CONTENT / "posts").glob("*.html")), key=lambda m: m["order"])
+    # Destination/packing guides removed 2026-12-21: the site sells gear, not trips.
+    REMOVED_SLUGS = {"bansko-gear-guide", "gudauri-gear-guide", "alps-gear-guide"}
+    posts = sorted(
+        (m for m in (parse(p) for p in (CONTENT / "posts").glob("*.html")) if m["slug"] not in REMOVED_SLUGS),
+        key=lambda m: m["order"],
+    )
+    for slug in REMOVED_SLUGS:
+        (OUT / "posts" / f"{slug}.html").write_text(
+            '<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8">'
+            '<meta http-equiv="refresh" content="0; url=../index.html">'
+            '<title>הדף הועבר | skiongear</title></head><body>'
+            '<p>הדף הזה הוסר. <a href="../index.html">חזרה למדריכי הציוד</a></p></body></html>\n',
+            encoding="utf-8",
+        )
     for i, post in enumerate(posts):
         nxt = posts[(i + 1) % len(posts)]
         body = render_body(post["body"], "../")
