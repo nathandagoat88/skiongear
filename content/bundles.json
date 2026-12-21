@@ -1,0 +1,40 @@
+{
+  "_note": "Ready-made bundles for the ad landing page (bundles.html). Each bundle is built to land between ~$49 (free shipping) and $75 (VAT exemption) at the price ranges checked in config.json. Product ids come from products.json.",
+  "bundles": [
+    {
+      "id": "layers",
+      "title": "סל שכבות למתחילים",
+      "for": "לכל מי שטס לסקי בפעם הראשונה. פותר את הבעיה מספר אחת: קור.",
+      "items": ["tsla-thermal", "merino-socks", "achiou-balaclava"],
+      "tip": "הסט התרמי הוא הפריט היקר בסל. הגרביים והבלקלבה מעבירים את הסכום את רף המשלוח החינמי."
+    },
+    {
+      "id": "hands-eyes",
+      "title": "סל ידיים ועיניים",
+      "for": "כפפות מבודדות ומשקפי סקי עם עדשה מתחלפת. מתאים גם למי שכבר יש לו ביגוד.",
+      "items": ["outdoormaster-goggles", "mcti-gloves"],
+      "tip": "מעדיפים כפפות עם מסך מגע? TRENDOUX מהסל הבא יעבדו כאן באותה מידה."
+    },
+    {
+      "id": "jacket",
+      "title": "סל מעיל",
+      "for": "מעיל סקי עמיד למים, ובלקלבה שמשלימה את ההזמנה למשלוח חינם.",
+      "items": ["camel-crown-jacket", "achiou-balaclava"],
+      "tip": "המעיל לבד בדרך כלל מתחת לרף המשלוח החינמי. הבלקלבה סוגרת את הפער בלי לעבור את $75."
+    },
+    {
+      "id": "pants",
+      "title": "סל מכנסיים",
+      "for": "מכנסי סקי מבודדים עם גומי פנימי מעל המגף, וזוג גרבי סקי.",
+      "items": ["outdoor-ventures-pants", "merino-socks"],
+      "tip": "מעיל ומכנסיים באותה הזמנה כמעט תמיד עוברים את $75. לכן כל אחד מהם בסל נפרד."
+    },
+    {
+      "id": "head-hands",
+      "title": "סל קסדה וכפפות",
+      "for": "סט קסדה עם משקפיים, וכפפות עם אצבעות שעובדות על מסך מגע.",
+      "items": ["odoland-helmet", "trendoux-gloves"],
+      "tip": "הסט כולל משקפיים, אז אין צורך גם בסל ידיים ועיניים."
+    }
+  ]
+}

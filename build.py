@@ -49,9 +49,9 @@ def parse(path):
     return meta
 
 
-def amazon_href(pid):
+def amazon_href(pid, tag=None):
     p = PRODUCTS[pid]
-    tag = CONFIG.get("associate_tag", "").strip()
+    tag = (tag or CONFIG.get("associate_tag", "")).strip()
     if p.get("link"):
         url = p["link"]
         if tag:
@@ -327,6 +327,89 @@ def products_page(posts):
 </section>"""
 
 
+def landing_page():
+    """Ad landing page (bundles.html): ready-made $49-$75 bundles for paid social traffic.
+    Uses config "ads_tag" (a separate Amazon tracking ID) when set, so ad-driven sales show up
+    separately in Amazon Associates reports. noindex + not in the sitemap or menu."""
+    data = json.loads((CONTENT / "bundles.json").read_text(encoding="utf-8"))
+    ads_tag = CONFIG.get("ads_tag", "").strip() or None
+    checked = CONFIG.get("prices_checked", "")
+    cards = []
+    for n, bnd in enumerate(data["bundles"], 1):
+        rows = []
+        for pid in bnd["items"]:
+            p = PRODUCTS[pid]
+            href, real = amazon_href(pid, ads_tag)
+            if not real:
+                MISSING.add(pid)
+            thumb = (f'<img src="{html.escape(p["image"])}" alt="" loading="lazy" width="64" height="64">'
+                     if p.get("image") else icon(p.get("icon", CAT_ICON.get(p["category"], "snowflake")), 30))
+            rows.append(f"""<li class="lp-item">
+        <span class="lp-thumb">{thumb}</span>
+        <span class="lp-item-main"><strong>{html.escape(p['name'])}</strong><small>{html.escape(p['range'])}</small></span>
+        <a class="lp-buy" href="{html.escape(href)}" target="_blank" rel="sponsored nofollow noopener" data-product="{pid}" data-bundle="{bnd['id']}">לאמזון ←</a>
+      </li>""")
+        cards.append(f"""<article class="lp-bundle" id="{bnd['id']}">
+    <div class="lp-bundle-head"><span class="lp-num">{n}</span><div><h3>{html.escape(bnd['title'])}</h3><p>{html.escape(bnd['for'])}</p></div></div>
+    <ul class="lp-items">
+      {''.join(rows)}
+    </ul>
+    <p class="lp-tip">{html.escape(bnd['tip'])}</p>
+  </article>""")
+    checked_txt = f" (טווחי המחירים נבדקו ב-{html.escape(checked)})" if checked else ""
+    return f"""
+<section class="lp-hero">
+  <div class="inner">
+    <span class="eyebrow">עונת 2026/27 · ציוד סקי מאמזון לישראל</span>
+    <h1>5 סלי ציוד סקי מוכנים מאמזון</h1>
+    <p class="major">כל סל בנוי להישאר עד $75, כדי שלא תשלמו מע״מ, ומעל רף המשלוח החינמי. בוחרים סל, בוחרים מידה באמזון, ומזמינים.</p>
+    <ul class="lp-badges">
+      <li><strong>עד $75</strong><span>בלי 18% מע״מ</span></li>
+      <li><strong>מעל ~$49</strong><span>משלוח חינם*</span></li>
+      <li><strong>{len(data['bundles'])} סלים</strong><span>מכף רגל ועד ראש</span></li>
+    </ul>
+    <a class="button primary lp-cta" href="#bundles">לסלים ↓</a>
+  </div>
+</section>
+<section class="wrapper style1 lp-wrap" id="bundles">
+  <div class="inner">
+    <h2>בחרו סל</h2>
+    <p class="lp-sub">כל סל הוא הזמנה אחת. מתחילים מאפס? סלים 1, 2, 3 ו-4 הם ציוד כמעט מלא, בארבע הזמנות.</p>
+    <div class="lp-grid">
+  {''.join(cards)}
+    </div>
+    <p class="lp-small">* משלוח חינם לישראל על מוצרים שאמזון מסמנת ככאלה, כשסכום המוצרים בהזמנה עובר את הרף. המחירים משתנים לפי מידה, צבע ומבצעים{checked_txt}.</p>
+  </div>
+</section>
+<section class="wrapper style1 lp-wrap lp-before">
+  <div class="inner">
+    <h2>3 דברים לפני שמזמינים</h2>
+    <ol class="lp-steps">
+      <li><strong>בדקו את הסכום בקופה.</strong> בשורת Items צריך להיות בין $49 ל-$75, ולא אמורה להופיע שורת "Import Fees Deposit". אם היא מופיעה, הסל עבר את התקרה: הסירו פריט.</li>
+      <li><strong>3 ימים לפחות בין סל לסל.</strong> כמה חבילות מאותו ספק שנשלחות בהפרש של עד 72 שעות עלולות להיחשב משלוח אחד, ואז משלמים מע״מ על הסכום של כולן. הזמינו את הסל הבא אחרי שהקודם יצא למשלוח.</li>
+      <li><strong>בחרו מידה לפי הטבלה באמזון.</strong> המידות אמריקאיות. <a href="posts/sizing-guide.html">המדריך למידות בלי למדוד</a>.</li>
+    </ol>
+    <p>רוצים להרכיב סל משלכם? <a href="split-calculator.html">מחשבון הפיצול</a> מחלק כל סל להזמנות בין $49 ל-$75.</p>
+    {author_box("")}
+  </div>
+</section>
+<section class="wrapper style1 lp-wrap lp-faq">
+  <div class="inner">
+    <h2>שאלות נפוצות</h2>
+    <details><summary>זה חוקי?</summary><p>כן. משלוח ביבוא אישי שערך המוצרים בו עד $75 פטור ממסי יבוא לפי הכללים של רשות המסים (נכון לדצמבר 2026). הסלים פשוט בנויים להישאר מתחת לתקרה הזאת.</p></details>
+    <details><summary>למה לא להזמין הכל בהזמנה אחת?</summary><p>מעל $75 משלמים 18% מע״מ על כל ההזמנה, לא רק על מה שמעל התקרה. הזמנה של $150 עולה בערך $27 יותר משתי הזמנות של $75.</p></details>
+    <details><summary>כמה זמן לוקח משלוח?</summary><p>בדרך כלל בין שבוע לשלושה שבועות, ובעונת החגים לפעמים יותר. עם 3 ימים בין הזמנה להזמנה, כדאי להתחיל 5-6 שבועות לפני הטיסה.</p></details>
+    <details><summary>אתם מרוויחים מזה?</summary><p>כן, הקישורים לאמזון הם קישורי שותפים. אם תקנו דרכם, נקבל עמלה קטנה, בלי שום תוספת למחיר שלכם. <a href="disclosure.html">גילוי נאות</a>.</p></details>
+  </div>
+</section>
+<section class="wrapper style1 align-center color3 invert ig-section">
+  <div class="inner">
+    <h2>סלים חדשים וקופונים עולים קודם לאינסטגרם</h2>
+    <ul class="actions special"><li><a class="button primary" href="{IG}" target="_blank" rel="noopener">עקבו אחרי {IG_HANDLE}</a></li></ul>
+  </div>
+</section>"""
+
+
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -438,6 +521,14 @@ def main():
         page(f"כל המוצרים: ציוד סקי מאמזון בהזמנה בלי מע\"מ | {SITE_NAME}",
              "כל ציוד הסקי שהמלצנו עליו במקום אחד: מעילים, מכנסיים, כפפות, משקפיים, קסדות ושכבות, עם סינון לפי קטגוריה ולפי גודל הפריט בהזמנה.",
              products_page(posts), "products.html", scripts=("products.js",)),
+        encoding="utf-8",
+    )
+
+    # Ad landing page (not in menu or sitemap; noindex so it doesn't compete with the guides)
+    (OUT / "bundles.html").write_text(
+        page(f"5 סלי ציוד סקי מוכנים מאמזון, בלי מע\"מ | {SITE_NAME}",
+             "סלי ציוד סקי מוכנים מאמזון: כל סל בנוי להישאר עד $75 בלי מע\"מ ומעל רף המשלוח החינמי.",
+             landing_page(), "bundles.html", extra_head='<meta name="robots" content="noindex">'),
         encoding="utf-8",
     )
 
