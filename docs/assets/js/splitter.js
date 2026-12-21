@@ -58,6 +58,7 @@
       '<label class="sp-qty"><span class="sp-lbl">כמות</span>' +
       '<input type="number" name="qty" min="1" max="20" step="1" dir="ltr" value="' + (item.qty || 1) + '" aria-label="כמות לפריט ' + i + '"></label>' +
       '<button type="button" class="sp-del" aria-label="מחיקת הפריט">✕</button>';
+    row.dataset.asin = item.asin || '';
     rowsEl.appendChild(row);
     return row;
   }
@@ -72,7 +73,7 @@
       if (!rawPrice && !name) return;
       if (price === null) { bad++; return; }
       for (var q = 0; q < qty; q++) {
-        out.push({ name: name || ('פריט ' + (idx + 1)), price: price, unit: qty > 1 ? (q + 1) + '/' + qty : '' });
+        out.push({ name: name || ('פריט ' + (idx + 1)), price: price, unit: qty > 1 ? (q + 1) + '/' + qty : '', asin: row.dataset.asin || matchAsin(name) });
       }
     });
     return { items: out, bad: bad };
@@ -81,7 +82,7 @@
     try {
       var rows = Array.prototype.map.call(rowsEl.children, function (row) {
         return { name: row.querySelector('[name="name"]').value, price: row.querySelector('[name="price"]').value,
-                 qty: row.querySelector('[name="qty"]').value };
+                 qty: row.querySelector('[name="qty"]').value, asin: row.dataset.asin || '' };
       });
       localStorage.setItem(STORE_KEY, JSON.stringify({ rows: rows, cap: capEl.value, min: minEl.value, gap: gapEl.value }));
     } catch (e) { /* storage unavailable: fine */ }
@@ -98,6 +99,33 @@
       }
     } catch (e) { /* ignore */ }
     return false;
+  }
+
+
+  /* ---------- shareable split link ---------- */
+  function currentRows() {
+    return Array.prototype.map.call(rowsEl.children, function (row) {
+      return { name: row.querySelector('[name="name"]').value, price: row.querySelector('[name="price"]').value,
+               qty: row.querySelector('[name="qty"]').value, asin: row.dataset.asin || '' };
+    }).filter(function (r) { return r.name || r.price; });
+  }
+  function encodeState() {
+    try { return btoa(unescape(encodeURIComponent(JSON.stringify(currentRows())))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+    catch (e) { return ''; }
+  }
+  function decodeState(s) {
+    try {
+      s = s.replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) s += '=';
+      var rows = JSON.parse(decodeURIComponent(escape(atob(s))));
+      return Array.isArray(rows) ? rows : null;
+    } catch (e) { return null; }
+  }
+  function syncHash() {
+    try {
+      var code = encodeState();
+      history.replaceState(null, '', code ? '#c=' + code : location.pathname + location.search);
+    } catch (e) { /* fine */ }
   }
 
   /* ---------- packing ---------- */
@@ -177,6 +205,7 @@
     var cap = num(capEl, 75), min = Math.min(num(minEl, 49), cap), gap = Math.round(num(gapEl, 3));
     var read = readItems(), items = read.items;
     save();
+    syncHash();
     if (!items.length) {
       resultEl.innerHTML = '<p class="sp-empty">הוסיפו את המחירים מסל הקניות באמזון (בדולרים), ונחלק אותם להזמנות.</p>';
       return;
@@ -205,7 +234,8 @@
     if (okCount) bits.push('✅ ' + okCount + ' בחלון ' + money(min) + '–' + money(cap));
     if (lowCount) bits.push('🟡 ' + lowCount + ' מתחת לרף המשלוח החינמי');
     if (over.length) bits.push('🔴 ' + over.length + ' פריטים מעל ' + money(cap) + ' לבד');
-    html += '<span>' + bits.join(' · ') + '</span></div>';
+    html += '<span>' + bits.join(' · ') + '</span>' +
+      '<span class="sp-share"><button type="button" class="button small" data-share>העתיקו קישור לחלוקה</button> <span data-share-msg aria-live="polite"></span></span></div>';
 
     html += '<ol class="sp-orders">';
     orders.forEach(function (o, k) {
@@ -230,7 +260,22 @@
       o.items.forEach(function (it) {
         html += '<li><span>' + esc(it.name) + (it.unit ? ' <small>(' + it.unit + ')</small>' : '') + '</span><span dir="ltr">' + money(it.price) + '</span></li>';
       });
-      html += '</ul><p class="sp-status">' + status + '</p></li>';
+      html += '</ul><p class="sp-status">' + status + '</p>';
+      if (!o.over) {
+        var groups = [], missing = 0;
+        o.items.forEach(function (it) {
+          if (!it.asin) { missing++; return; }
+          var g = null;
+          groups.forEach(function (x) { if (x.asin === it.asin) g = x; });
+          if (g) g.qty++; else groups.push({ asin: it.asin, qty: 1 });
+        });
+        if (groups.length) {
+          html += '<p class="sp-cart"><a class="button small" href="' + cartUrl(groups) + '" target="_blank" rel="nofollow sponsored noopener">הוסיפו את ההזמנה לסל באמזון</a></p>' +
+            '<p class="sp-note">הכפתור מוסיף את הפריטים במידה ובצבע ברירת המחדל — בדקו בסל באמזון לפני התשלום.' +
+            (missing ? ' ' + missing + ' פריטים בהזמנה בלי קישור ישיר — הוסיפו אותם ידנית.' : '') + '</p>';
+        }
+      }
+      html += '</li>';
     });
     html += '</ol>';
 
@@ -249,6 +294,49 @@
   /* ---------- paste-your-cart parsing ---------- */
   // Reads prices from text the visitor pasted from their own Amazon cart page
   // (select-all + copy). Everything happens locally; nothing is sent anywhere.
+
+  /* ---------- catalog matching (for add-to-cart links) ---------- */
+  // Products from skiongear.com with direct ASINs. When a pasted cart item name
+  // matches a catalog product, its order gets an "add to Amazon cart" button.
+  var CATALOG = [
+    { asin: 'B07TVMNQ9Z', tokens: ['outdoormaster', 'goggle'] },
+    { asin: 'B0B682G99Z', tokens: ['outdoormaster', 'sock'] },
+    { asin: 'B0CLGH1XVC', tokens: ['kelvin'] },
+    { asin: 'B08CHDKLC4', tokens: ['odoland'] },
+    { asin: 'B09G8Q34MK', tokens: ['retrospec'] },
+    { asin: 'B07NZNQFQ9', tokens: ['tsla'] },
+    { asin: 'B07PFGMG5F', tokens: ['achiou'] },
+    { asin: 'B0DCYYJLRV', tokens: ['camel crown'] },
+    { asin: 'B07PV69HTC', tokens: ['outdoor ventures'] },
+    { asin: 'B0H1TSH3JG', tokens: ['arctix', 'pant'] },
+    { asin: 'B0HB94XJ55', tokens: ['trendoux'] },
+    { asin: 'B0D93YCMH2', tokens: ['mcti'] },
+    { asin: 'B0BD96TCMJ', tokens: ['rossignol', 'evo'] },
+    { asin: 'B0F3FTKJ5V', tokens: ['nordica', 'cruise'] },
+    { asin: 'B0CJFV1LMY', tokens: ['advant'] },
+    { asin: 'B01MFG1362', tokens: ['athletico'] }
+  ];
+  function matchAsin(name) {
+    var n = String(name || '').toLowerCase();
+    if (!n) return '';
+    var kids = /kid|youth|child|toddler|boys|girls/.test(n);
+    for (var i = 0; i < CATALOG.length; i++) {
+      var c = CATALOG[i];
+      if (kids && c.asin === 'B0H1TSH3JG') continue;
+      var ok = true;
+      for (var t = 0; t < c.tokens.length; t++) if (n.indexOf(c.tokens[t]) === -1) { ok = false; break; }
+      if (ok) return c.asin;
+    }
+    return '';
+  }
+  function cartUrl(groups) {
+    var q = ['AssociateTag=nateskishop-20'];
+    groups.forEach(function (g, i) {
+      q.push('ASIN.' + (i + 1) + '=' + g.asin);
+      q.push('Quantity.' + (i + 1) + '=' + g.qty);
+    });
+    return 'https://www.amazon.com/gp/aws/cart/add.html?' + q.join('&');
+  }
   function parseCartText(text) {
     if (!text) return [];
     var priceRe = /\$\s?(\d{1,3}(?:,\d{3})*\.\d{2}|\d+\.\d{2}|\d{1,3}(?:,\d{3})*)/;
@@ -271,7 +359,8 @@
             if (qm) { qty = Math.max(1, Math.min(20, parseInt(qm[1], 10) || 1)); break; }
             if (priceRe.test(lines[j]) && !skipRe.test(lines[j])) break;
           }
-          items.push({ name: lastTitle || ('פריט ' + (items.length + 1)), price: price.toFixed(2), qty: qty });
+          var nm = lastTitle || ('פריט ' + (items.length + 1));
+          items.push({ name: nm, price: price.toFixed(2), qty: qty, asin: matchAsin(nm) });
           lastTitle = '';
         }
         continue;
@@ -290,7 +379,7 @@
     if (!items.length) {
       var seen = {}, asins = [], am, re = /(?:dp|gp\/product|product)\/([A-Z0-9]{10})/g;
       while ((am = re.exec(text))) { if (!seen[am[1]]) { seen[am[1]] = 1; asins.push(am[1]); } }
-      asins.forEach(function (a, idx) { items.push({ name: 'מוצר מאמזון ' + (idx + 1), price: '', qty: 1 }); });
+      asins.forEach(function (a, idx) { items.push({ name: 'מוצר מאמזון ' + (idx + 1), price: '', qty: 1, asin: a }); });
     }
     return items;
   }
@@ -337,6 +426,13 @@
       render();
     } else if (t.hasAttribute('data-paste-fill')) {
       fillFromPaste();
+    } else if (t.hasAttribute('data-share')) {
+      syncHash();
+      var msgEl = root.querySelector('[data-share-msg]');
+      var done = function () { if (msgEl) msgEl.textContent = 'הקישור הועתק ✓'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(location.href).then(done, function () { window.prompt('העתיקו את הקישור:', location.href); });
+      } else { window.prompt('העתיקו את הקישור:', location.href); }
     }
   });
   root.addEventListener('paste', function (e) {
@@ -351,7 +447,10 @@
     }
   });
 
-  if (!load()) { addRow(); addRow(); addRow(); }
+  var hashRows = null;
+  if (location.hash.indexOf('#c=') === 0) hashRows = decodeState(location.hash.slice(3));
+  if (hashRows && hashRows.length) hashRows.forEach(addRow);
+  else if (!load()) { addRow(); addRow(); addRow(); }
   root.classList.add('is-ready');
   render();
 })();

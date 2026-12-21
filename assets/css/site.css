@@ -186,6 +186,11 @@ html[dir="rtl"] .items.style1.medium > *:nth-child(3n + 1) { border-right-width:
 .sp-paste-msg { font-size: .85em; }
 .sp-paste-msg.is-ok { color: #1e7a46; }
 .sp-paste-msg.is-err { color: #d93a2b; }
+.sp-paste-how { font-size: .85em; color: var(--muted); margin: 0 0 .6em; padding-right: 1.1em; }
+.sp-paste-how li { margin-bottom: .25em; }
+.sp-share { margin-top: .4em; font-size: .9em; }
+.sp-cart { margin: .6em 0 0; }
+
 
 .sp-settings { margin-top: 1.2em; font-size: .9em; }
 .sp-settings summary { cursor: pointer; color: var(--blue); }
