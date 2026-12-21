@@ -87,7 +87,7 @@ Guides exist to help visitors choose and buy the right gear.
 
 ## Current work
 
-- (claim your area here, e.g. "Dash: product images" / "Claude: guides")
+- Bermi: paste-your-cart for the order splitter (split-calculator + splitter.js)
 
 ## Known to-dos
 
@@ -130,3 +130,4 @@ Guides exist to help visitors choose and buy the right gear.
   destination guides. (Dash)
 - 2026-12-21 — PR #8 merged after Dash resolved its conflicts with PR #9
   (hero line, boots-guide links, this changelog kept from both). (Dash)
+- 2026-12-22 — Order splitter: paste-your-cart (visitors paste their Amazon cart page text; prices/quantities parsed locally in the browser; product-link paste adds rows to price manually). (Bermi)

@@ -21,6 +21,15 @@ description: הכניסו את המחירים מסל הקניות באמזון, 
             <button type="button" class="button small" data-clear>ניקוי</button>
           </div>
         </div>
+        <div class="sp-paste">
+          <h3>הדביקו את הסל מאמזון</h3>
+          <p>פתחו את עמוד הסל באמזון, סמנו הכל (Ctrl+A), העתיקו (Ctrl+C) והדביקו כאן. נמלא את המחירים והכמויות אוטומטית. אפשר גם להדביק קישורי מוצרים — הפריטים יתווספו ותשלימו את המחירים. ההדבקה נשארת בדפדפן שלכם בלבד.</p>
+          <textarea data-paste rows="4" placeholder="הדביקו כאן את תוכן הסל מאמזון…" aria-label="הדבקת תוכן סל הקניות מאמזון"></textarea>
+          <div class="sp-paste-row">
+            <button type="button" class="button small" data-paste-fill>מלאו מהסל</button>
+            <span class="sp-paste-msg" data-paste-msg aria-live="polite"></span>
+          </div>
+        </div>
         <div class="sp-rows" data-rows></div>
         <button type="button" class="button small sp-add" data-add>+ הוספת פריט</button>
         <details class="sp-settings">
@@ -47,7 +56,7 @@ description: הכניסו את המחירים מסל הקניות באמזון, 
     <h2>איך להשתמש בזה</h2>
     <ol>
       <li>שימו באמזון בסל את כל מה שאתם רוצים לקנות, במידה ובצבע הנכונים (המחיר משתנה לפעמים לפי מידה וצבע).</li>
-      <li>העתיקו לכאן את המחיר של כל פריט, אחרי קופון אם יש. אם קונים שניים מאותו פריט, שנו את הכמות.</li>
+      <li>הדביקו את הסל בתיבה שלמעלה (בעמוד הסל באמזון: Ctrl+A, Ctrl+C, ואז הדבקה כאן) והמחירים יתמלאו לבד. או הקלידו את המחיר של כל פריט ידנית, אחרי קופון אם יש. אם קונים שניים מאותו פריט, שנו את הכמות.</li>
       <li>המחשבון מחפש את החלוקה עם הכי מעט הזמנות מתחת לרף המשלוח החינמי, ואחר כך עם הכי מעט הזמנות בכלל.</li>
       <li>בצעו את ההזמנות אחת אחרי השנייה, עם כמה ימים ביניהן (הסבר בהמשך). בכל הזמנה בדקו בקופה שלא מופיע "Import Fees Deposit".</li>
     </ol>
