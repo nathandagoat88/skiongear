@@ -1,5 +1,5 @@
 /* skiongear order splitter
-   Visitors type the prices from their Amazon cart. The tool groups the items into orders that each stay
+   Visitors type the prices from their Amazon cart, or paste the cart page text and the prices are parsed locally. The tool groups the items into orders that each stay
    at or under the VAT-exemption cap ($75) and, where possible, reach the free-shipping minimum (~$49).
    Exact search for up to 15 items (subset DP), best-fit heuristic above that. No data leaves the browser. */
 (function () {
@@ -245,6 +245,76 @@
     resultEl.innerHTML = html;
   }
 
+
+  /* ---------- paste-your-cart parsing ---------- */
+  // Reads prices from text the visitor pasted from their own Amazon cart page
+  // (select-all + copy). Everything happens locally; nothing is sent anywhere.
+  function parseCartText(text) {
+    if (!text) return [];
+    var priceRe = /\$\s?(\d{1,3}(?:,\d{3})*\.\d{2}|\d+\.\d{2}|\d{1,3}(?:,\d{3})*)/;
+    var skipRe = /subtotal|grand total|^total\b|list price|was:|you save|import fees|estimated|shipping & handling|order total|with coupon|coupon applied|per count|per ounce|per item|per unit|\/\s*(count|ounce|oz|item|unit)\b/i;
+    var metaRe = /in stock|only \d+ left|eligible for|free shipping|free delivery|free returns|ships from|sold by|delete|save for later|add to list|add to cart|qty|quantity|gift options|this is a gift|add a gift|color:|size:|style:|pattern name:|unit count|brand:|visit the .* store|out of 5 stars|ratings|see all buying options|see options/i;
+    var lines = String(text).split(/\r?\n/).map(function (l) { return l.trim(); });
+    var items = [], lastTitle = '';
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      if (!line) continue;
+      var m = line.match(priceRe);
+      var isPriceLine = m && !skipRe.test(line) &&
+        (line.indexOf('$') <= 2 || /^price/i.test(line)) && line.length <= 30;
+      if (isPriceLine) {
+        var price = parseFloat(m[1].replace(/,/g, ''));
+        if (price > 0 && price < 10000) {
+          var qty = 1;
+          for (var j = i + 1; j < Math.min(lines.length, i + 7); j++) {
+            var qm = lines[j].match(/qty:?\s*(\d{1,2})/i) || lines[j].match(/^(\d{1,2})$/);
+            if (qm) { qty = Math.max(1, Math.min(20, parseInt(qm[1], 10) || 1)); break; }
+            if (priceRe.test(lines[j]) && !skipRe.test(lines[j])) break;
+          }
+          items.push({ name: lastTitle || ('פריט ' + (items.length + 1)), price: price.toFixed(2), qty: qty });
+          lastTitle = '';
+        }
+        continue;
+      }
+      if (skipRe.test(line) || metaRe.test(line)) continue;
+      if (line.length >= 8 && /[a-zA-Z\u0590-\u05FF]/.test(line) && !/^https?:/i.test(line)) {
+        lastTitle = line.slice(0, 80);
+      }
+    }
+    if (!items.length) {
+      lines.forEach(function (l) {
+        var bm = l.match(/^(\d{1,4}\.\d{2})$/);
+        if (bm) items.push({ name: 'פריט ' + (items.length + 1), price: parseFloat(bm[1]).toFixed(2), qty: 1 });
+      });
+    }
+    if (!items.length) {
+      var seen = {}, asins = [], am, re = /(?:dp|gp\/product|product)\/([A-Z0-9]{10})/g;
+      while ((am = re.exec(text))) { if (!seen[am[1]]) { seen[am[1]] = 1; asins.push(am[1]); } }
+      asins.forEach(function (a, idx) { items.push({ name: 'מוצר מאמזון ' + (idx + 1), price: '', qty: 1 }); });
+    }
+    return items;
+  }
+  function fillFromPaste() {
+    var ta = root.querySelector('[data-paste]');
+    var msg = root.querySelector('[data-paste-msg]');
+    if (!ta) return;
+    var items = parseCartText(ta.value);
+    if (!items.length) {
+      if (msg) { msg.className = 'sp-paste-msg is-err'; msg.textContent = 'לא הצלחנו לזהות מחירים מהטקסט. נסו להעתיק את כל עמוד הסל באמזון (Ctrl+A ואז Ctrl+C) ולהדביק שוב, או מלאו ידנית.'; }
+      return;
+    }
+    rowsEl.innerHTML = '';
+    items.forEach(addRow);
+    render();
+    var priced = items.filter(function (it) { return it.price; }).length;
+    if (msg) {
+      msg.className = 'sp-paste-msg is-ok';
+      msg.textContent = priced
+        ? 'זיהינו ' + items.length + ' פריטים מהסל. בדקו שהמחירים והכמויות נכונים — אפשר לתקן כל שורה.'
+        : 'הוספנו ' + items.length + ' פריטים מהקישורים. השלימו את המחירים מהסל באמזון.';
+    }
+  }
+
   /* ---------- events ---------- */
   var timer;
   function schedule() { clearTimeout(timer); timer = setTimeout(render, 150); }
@@ -265,7 +335,12 @@
       rowsEl.innerHTML = '';
       addRow(); addRow(); addRow();
       render();
+    } else if (t.hasAttribute('data-paste-fill')) {
+      fillFromPaste();
     }
+  });
+  root.addEventListener('paste', function (e) {
+    if (e.target.matches('[data-paste]')) setTimeout(fillFromPaste, 50);
   });
   root.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && e.target.matches('.sp-row input')) {
