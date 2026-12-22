@@ -1,6 +1,6 @@
 # skiongear: ski gear guide site
 
-Static Hebrew (RTL) site: 14 gear guides + home, about, disclosure, privacy.
+Static Hebrew (RTL) site: 10 gear guides + home, about, disclosure, privacy.
 The ready-to-upload site is in `docs/` (GitHub Pages serves this folder). Everything else is the source.
 
 ## Before applying to Amazon Associates
