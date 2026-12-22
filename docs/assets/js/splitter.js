@@ -450,7 +450,7 @@
   var hashRows = null;
   if (location.hash.indexOf('#c=') === 0) hashRows = decodeState(location.hash.slice(3));
   if (hashRows && hashRows.length) hashRows.forEach(addRow);
-  else if (!load()) { addRow(); addRow(); addRow(); }
+  else if (!load()) { EXAMPLE.forEach(addRow); }
   root.classList.add('is-ready');
   render();
 })();
