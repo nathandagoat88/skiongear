@@ -37,7 +37,8 @@
     pasteOk: function (n) { return 'Found ' + n + ' items in your cart. Check the prices and quantities — every row can be edited.'; },
     pasteLinks: function (n) { return 'Added ' + n + ' items from the links. Fill in the prices from your Amazon cart.'; },
     amazonProduct: function (n) { return 'Amazon product ' + n; },
-    copied: 'Link copied ✓', copyPrompt: 'Copy this link:'
+    copied: 'Link copied ✓', copyPrompt: 'Copy this link:',
+    fromCart: '🛒 These prices came from your site cart and are estimates (mid-range prices) — the final price is on Amazon. If Amazon shows a different price, update the row before ordering. Keep each order under $75 and leave 3 days between orders.'
   } : {
     example: ['מעיל סקי', 'מכנסי סקי', 'כפפות', 'משקפי סקי', 'בלקלבה', 'גרבי מרינו (זוג)'],
     item: 'פריט', itemPh: 'למשל: כפפות', price: 'מחיר ($)', qty: 'כמות', del: 'מחיקת הפריט',
@@ -64,7 +65,8 @@
     pasteOk: function (n) { return 'זיהינו ' + n + ' פריטים מהסל. בדקו שהמחירים והכמויות נכונים — אפשר לתקן כל שורה.'; },
     pasteLinks: function (n) { return 'הוספנו ' + n + ' פריטים מהקישורים. השלימו את המחירים מהסל באמזון.'; },
     amazonProduct: function (n) { return 'מוצר מאמזון ' + n; },
-    copied: 'הקישור הועתק ✓', copyPrompt: 'העתיקו את הקישור:'
+    copied: 'הקישור הועתק ✓', copyPrompt: 'העתיקו את הקישור:',
+    fromCart: '🛒 המחירים הגיעו מהסל באתר והם הערכות (אמצע טווח המחירים) — המחיר הסופי באמזון. אם המחיר באמזון שונה, עדכנו את השורה לפני ההזמנה. שמרו כל הזמנה מתחת ל-$75 והשאירו 3 ימים בין הזמנות.'
   };
   var EXAMPLE = [
     { name: T.example[0], price: '44.99', qty: 1 },
@@ -495,6 +497,16 @@
       next.querySelector('[name="name"]').focus();
     }
   });
+
+  try {
+    if (sessionStorage.getItem('skiongear-from-cart')) {
+      sessionStorage.removeItem('skiongear-from-cart');
+      var note = document.createElement('p');
+      note.className = 'sp-note sp-from-cart';
+      note.textContent = T.fromCart;
+      resultEl.parentNode.insertBefore(note, resultEl);
+    }
+  } catch (e) { /* storage unavailable: fine */ }
 
   var hashRows = null;
   if (location.hash.indexOf('#c=') === 0) hashRows = decodeState(location.hash.slice(3));

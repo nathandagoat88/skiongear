@@ -35,6 +35,7 @@
     <a href="../products.html">מוצרים</a>
     <a href="../guides.html">מדריכים</a>
     <span class="lang-switch"><a href="#" hreflang="he" lang="he" aria-current="true" class="is-current">HE</a><span aria-hidden="true">|</span><a href="../en/index.html" hreflang="en" lang="en">EN</a></span>
+    <button type="button" class="cart-btn" data-cart-open aria-label="הסל שלי">🛒 <span class="cart-label">הסל</span> <span class="cart-count" data-cart-count hidden>0</span></button>
   </nav>
 </header>
 <div class="disclosure-bar">הקישורים לאמזון באתר הם קישורי שותפים: אם תקנו דרכם, אני מקבל עמלה קטנה, בלי שום תוספת למחיר שלכם. <a href="../disclosure.html">פרטים</a></div>
@@ -64,8 +65,11 @@
   </div>
   <h3 class="product-name">Odoland קסדת סקי (סט עם משקפיים)</h3>
   <p class="product-note">לרוב נמכרת כסט קסדה + משקפיים, מה שהופך אותה לפתרון מהיר וזול למתחילים. בדקו שהסט כולו נשאר מתחת לתקרת הפטור.</p>
-  <a class="btn" href="https://www.amazon.com/dp/B08CHDKLC4?tag=nateskishop-20" target="_blank" rel="sponsored nofollow noopener"
+  <div class="card-actions">
+  <button type="button" class="btn add-btn" data-add="odoland-helmet">הוסיפו לסל +</button>
+  <a class="amazon-link" href="https://www.amazon.com/dp/B08CHDKLC4?tag=nateskishop-20" target="_blank" rel="sponsored nofollow noopener"
      data-product="odoland-helmet">לצפייה במחיר העדכני באמזון ←</a>
+  </div>
   <p class="product-small">המחיר והזמינות משתנים. בדקו בעמוד המוצר שמופיע "No Import Charges" ושסכום המוצרים בהזמנה נשאר מתחת ל-$75.</p>
   </div>
 </div>
@@ -79,8 +83,11 @@
   </div>
   <h3 class="product-name">OutdoorMaster Kelvin II קסדת סקי</h3>
   <p class="product-note">קסדה קלה עם 14 פתחי אוורור, גלגלת התאמה מאחור ותאימות טובה למשקפי OutdoorMaster.</p>
-  <a class="btn" href="https://www.amazon.com/dp/B0CLGH1XVC?tag=nateskishop-20" target="_blank" rel="sponsored nofollow noopener"
+  <div class="card-actions">
+  <button type="button" class="btn add-btn" data-add="kelvin-helmet">הוסיפו לסל +</button>
+  <a class="amazon-link" href="https://www.amazon.com/dp/B0CLGH1XVC?tag=nateskishop-20" target="_blank" rel="sponsored nofollow noopener"
      data-product="kelvin-helmet">לצפייה במחיר העדכני באמזון ←</a>
+  </div>
   <p class="product-small">המחיר והזמינות משתנים. בדקו בעמוד המוצר שמופיע "No Import Charges" ושסכום המוצרים בהזמנה נשאר מתחת ל-$75.</p>
   </div>
 </div>
@@ -94,8 +101,11 @@
   </div>
   <h3 class="product-name">Retrospec קסדת סקי וסנובורד</h3>
   <p class="product-note">קסדה פשוטה ונוחה עם ריפוד אוזניים נשלף. בדקו בעמוד המוצר אם הדגם הספציפי כולל MIPS.</p>
-  <a class="btn" href="https://www.amazon.com/dp/B09G8Q34MK?tag=nateskishop-20" target="_blank" rel="sponsored nofollow noopener"
+  <div class="card-actions">
+  <button type="button" class="btn add-btn" data-add="retrospec-helmet">הוסיפו לסל +</button>
+  <a class="amazon-link" href="https://www.amazon.com/dp/B09G8Q34MK?tag=nateskishop-20" target="_blank" rel="sponsored nofollow noopener"
      data-product="retrospec-helmet">לצפייה במחיר העדכני באמזון ←</a>
+  </div>
   <p class="product-small">המחיר והזמינות משתנים. בדקו בעמוד המוצר שמופיע "No Import Charges" ושסכום המוצרים בהזמנה נשאר מתחת ל-$75.</p>
   </div>
 </div>
@@ -143,7 +153,7 @@
     <p class="small">&copy; 2026 skiongear · עיצוב: <a href="https://html5up.net" target="_blank" rel="noopener">HTML5 UP</a> (<a href="https://html5up.net/license" target="_blank" rel="noopener">CC BY 3.0</a>), מותאם לעברית</p>
   </div>
 </footer>
-<nav class="sticky-bar" aria-label="פעולות מהירות"><a href="../split-calculator.html">מחשבון</a><a href="../products.html">מוצרים</a></nav>
+<nav class="sticky-bar" aria-label="פעולות מהירות"><a href="../split-calculator.html">מחשבון</a><a href="../products.html">מוצרים</a><button type="button" class="sticky-cart" data-cart-open aria-label="הסל שלי">🛒 הסל <span class="cart-count" data-cart-count hidden>0</span></button></nav>
 </div>
 <script src="../assets/js/jquery.min.js"></script>
 <script src="../assets/js/jquery.scrollex.min.js"></script>
@@ -152,6 +162,8 @@
 <script src="../assets/js/breakpoints.min.js"></script>
 <script src="../assets/js/util.js"></script>
 <script src="../assets/js/main.js"></script>
+<script src="../assets/js/cart-data.js"></script>
+<script src="../assets/js/cart.js"></script>
 
 </body>
 </html>
