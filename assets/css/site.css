@@ -214,6 +214,7 @@ html[dir="rtl"] .items.style1.medium > *:nth-child(3n + 1) { border-right-width:
 .is-low .sp-bar span { background: #e0a100; }
 .is-over .sp-bar span { background: #d93a2b; }
 .sp-bar i { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); opacity: .45; }
+html[dir="ltr"] .sp-bar span { right: auto; left: 0; }
 .sp-order ul { list-style: none; padding: 0; margin: 0 0 .5em; font-size: .88em; }
 .sp-order ul li { display: flex; justify-content: space-between; gap: 1em; padding: .15em 0; border-bottom: 1px dashed var(--line); }
 .sp-order ul li:last-child { border-bottom: 0; }

@@ -1,0 +1,146 @@
+<!DOCTYPE HTML>
+<!--
+	Design based on Story by HTML5 UP
+	html5up.net | @ajlkn
+	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
+-->
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amazon order splitter: every order between $49 and $75 | skiongear</title>
+<meta name="description" content="Paste your Amazon cart and the calculator splits it into orders that each stay under the $75 VAT-exemption cap and clear the ~$49 free-shipping line.">
+<meta property="og:title" content="Amazon order splitter: every order between $49 and $75 | skiongear">
+<meta property="og:description" content="Paste your Amazon cart and the calculator splits it into orders that each stay under the $75 VAT-exemption cap and clear the ~$49 free-shipping line.">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://skiongear.com/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="canonical" href="https://skiongear.com/en/split-calculator.html">
+<link rel="alternate" hreflang="he" href="https://skiongear.com/split-calculator.html">
+<link rel="alternate" hreflang="en" href="https://skiongear.com/en/split-calculator.html">
+<link rel="alternate" hreflang="x-default" href="https://skiongear.com/split-calculator.html">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄</text></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="stylesheet" href="../assets/css/site.css">
+<noscript><link rel="stylesheet" href="../assets/css/noscript.css"></noscript>
+</head>
+<body class="is-preload">
+<div id="wrapper" class="divided">
+<header id="topbar">
+  <a class="logo" href="../en/index.html"><svg class="logo-ico" width="24" height="24" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 6v52M9.5 19l45 26M9.5 45l45-26"/><path d="M26 10l6 6 6-6M26 54l6-6 6 6M10 27l8-2-2-8M54 37l-8 2 2 8M10 37l8 2-2 8M54 27l-8-2 2-8"/></svg><span>skiongear</span></a>
+  <nav>
+    <a href="../en/split-calculator.html">Calculator</a>
+    <a href="../en/products.html">Products</a>
+    <a href="../guides.html">Guides (Hebrew)</a>
+    <span class="lang-switch"><a href="../split-calculator.html" hreflang="he" lang="he">HE</a><span aria-hidden="true">|</span><a href="#" hreflang="en" lang="en" aria-current="true" class="is-current">EN</a></span>
+  </nav>
+</header>
+<div class="disclosure-bar">Amazon links on this site are affiliate links: if you buy through them, I earn a small commission at no extra cost to you. <a href="../en/disclosure.html">Details</a></div>
+<section class="wrapper style1 tool-head">
+  <div class="inner">
+    <p class="crumbs"><a href="index.html">Home</a> / Tools</p>
+    <h1>Split my cart</h1>
+    <p class="major">Paste your Amazon cart below. We split it into orders that each stay at or under $75 (the VAT-exemption cap, as of December 2026) and clear the ~$49 free-shipping line where possible.</p>
+  </div>
+</section>
+
+<section class="wrapper style1 tool-wrap">
+  <div class="inner">
+    <div id="splitter" class="splitter">
+      <div class="sp-input">
+        <div class="sp-toolbar">
+          <h2>Your cart</h2>
+          <div class="sp-actions">
+            <button type="button" class="button small" data-clear>Clear</button>
+          </div>
+        </div>
+        <div class="sp-paste">
+          <h3>Paste your Amazon cart</h3>
+          <p>We fill in the prices and quantities automatically. The paste stays in your browser only.</p>
+          <ul class="sp-paste-how">
+            <li><strong>On a computer:</strong> on your Amazon cart page, select all (Ctrl+A), copy (Ctrl+C), and paste here.</li>
+            <li><strong>On your phone:</strong> open amazon.com in the browser (your cart syncs with the app), long-press the text on the cart page, choose Select All, then Copy, and paste here.</li>
+            <li><strong>In the Amazon app</strong> you can't copy the cart. Share each product link (Share → Copy Link) and paste them here — the items get added and you fill in the prices from your cart.</li>
+          </ul>
+          <textarea data-paste rows="4" placeholder="Paste your Amazon cart here…" aria-label="Paste your Amazon cart contents"></textarea>
+          <div class="sp-paste-row">
+            <button type="button" class="button small" data-paste-fill>Fill from cart</button>
+            <span class="sp-paste-msg" data-paste-msg aria-live="polite"></span>
+          </div>
+        </div>
+        <p class="sp-note sp-example-note">This is an example — paste your cart above and it will be replaced with your items.</p>
+        <details class="sp-manual">
+          <summary>Or type the prices yourself</summary>
+        <div class="sp-rows" data-rows></div>
+        <button type="button" class="button small sp-add" data-add>+ Add item</button>
+        <details class="sp-settings">
+          <summary>Settings</summary>
+          <div class="sp-settings-grid">
+            <label>VAT-exemption cap ($)<input type="number" name="cap" value="75" min="1" step="1" dir="ltr"></label>
+            <label>Free-shipping line ($)<input type="number" name="min" value="49" min="0" step="1" dir="ltr"></label>
+            <label>Days between orders<input type="number" name="gap" value="3" min="1" max="14" step="1" dir="ltr"></label>
+          </div>
+          <p class="sp-note">The cap and the free-shipping line change from time to time. If Amazon or the tax authority updates them, change them here.</p>
+        </details>
+        </details>
+        <p class="sp-privacy">🔒 Everything is calculated in your browser. Nothing is sent anywhere.</p>
+      </div>
+      <div class="sp-output" aria-live="polite">
+        <h2>Your orders</h2>
+        <div data-result><noscript><p>The calculator needs JavaScript to work.</p></noscript></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrapper style1 post-wrap">
+  <div class="inner post-body">
+    <h2>How to use it</h2>
+    <ol>
+      <li>Put everything you want to buy in your Amazon cart, in the right size and color (the price sometimes changes by size and color).</li>
+      <li>Paste the cart into the box above (on the Amazon cart page: Ctrl+A, Ctrl+C, then paste here) and the prices fill in by themselves. Or type each item's price manually, after any coupon. Buying two of the same item? Change the quantity.</li>
+      <li>The calculator looks for the split with the fewest orders under the free-shipping line, then the fewest orders overall.</li>
+      <li>Place the orders one after another, with a few days between them (explained below). On each order, check at checkout that no "Import Fees Deposit" appears.</li>
+    </ol>
+
+    <h2>Why leave a few days between orders</h2>
+    <p>Under the personal-import rules, several packages from the same seller to the same person, shipped within 72 hours of each other, can be treated as one split shipment. In that case VAT is charged on the combined value of all the packages, not on each one separately. That's why the calculator leaves 3 days between orders by default. Safest is to place each order only after the previous one has shipped.</p>
+
+    <h2>What counts toward the $75</h2>
+    <ul>
+      <li><strong>The product value in dollars</strong>, after discounts. Not the shekel price Amazon shows at its own exchange rate.</li>
+      <li><strong>Shipping:</strong> when shipping is free, there's nothing to count. When you pay for shipping, sources disagree on whether it counts toward the cap, so the safe move is keeping products plus shipping together at or under $75.</li>
+      <li><strong>Over $75</strong> you pay 18% VAT on the whole amount, not just the part above the cap.</li>
+    </ul>
+    <div class="tip">💡 A few dollars short of $49? The <a href="products.html#small">products page</a> has small, cheap items made for topping up. The full method is in the <a href="../posts/split-orders-under-75.html">order-splitting guide (Hebrew)</a>.</div>
+    <p class="small-print">The calculator is a helper, not tax or customs advice. The cap, the free-shipping line and the rules change. Before paying, always check the order summary on Amazon.</p>
+  </div>
+</section>
+
+<footer class="wrapper style1 align-center site-foot">
+  <div class="inner">
+    <ul class="icons">
+      <li><a href="https://www.instagram.com/skiongear.co/" class="icon brands style2 fa-instagram" target="_blank" rel="noopener"><span class="label">Instagram</span></a></li>
+    </ul>
+    <p>Amazon links on this site are affiliate links: if you buy through them, I earn a small commission at no extra cost to you.</p>
+    <p>As an Amazon Associate I earn from qualifying purchases.</p>
+    <p class="small">Prices, shipping and the VAT-exemption cap change. Always check your cart before paying. This site does not give tax or customs advice.</p>
+    <p><a href="../en/disclosure.html">Disclosure</a> · <a href="../en/privacy.html">Privacy</a> · <a href="../en/about.html">About</a> · <a href="mailto:nathan@skiongear.com">nathan@skiongear.com</a></p>
+    <p class="small">&copy; 2026 skiongear · Design: <a href="https://html5up.net" target="_blank" rel="noopener">HTML5 UP</a> (<a href="https://html5up.net/license" target="_blank" rel="noopener">CC BY 3.0</a>)</p>
+  </div>
+</footer>
+<nav class="sticky-bar" aria-label="Quick actions"><a href="../en/split-calculator.html">Calculator</a><a href="../en/products.html">Products</a></nav>
+</div>
+<script src="../assets/js/jquery.min.js"></script>
+<script src="../assets/js/jquery.scrollex.min.js"></script>
+<script src="../assets/js/jquery.scrolly.min.js"></script>
+<script src="../assets/js/browser.min.js"></script>
+<script src="../assets/js/breakpoints.min.js"></script>
+<script src="../assets/js/util.js"></script>
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/splitter.js"></script>
+</body>
+</html>

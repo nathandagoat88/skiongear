@@ -10,13 +10,69 @@
 
   var EXACT_LIMIT = 15;
   var STORE_KEY = 'skiongear-splitter-v1';
+  var EN = document.documentElement.lang === 'en';
+  var T = EN ? {
+    example: ['Ski jacket', 'Ski pants', 'Gloves', 'Ski goggles', 'Balaclava', 'Merino socks (pair)'],
+    item: 'Item', itemPh: 'e.g. gloves', price: 'Price ($)', qty: 'Qty', del: 'Delete item',
+    itemN: function (n) { return 'Item ' + n; },
+    empty: 'Add the prices from your Amazon cart (in dollars) and we will split them into orders.',
+    bad: function (n) { return '⚠️ ' + n + ' price(s) could not be read (marked in red). Type just a number, e.g. 24.99.'; },
+    summary: function (n, total, orders) { return n + ' items, ' + total + ' in total → ' + orders + (orders === 1 ? ' order' : ' orders'); },
+    okWin: function (n, min, cap) { return '✅ ' + n + ' in the ' + min + '–' + cap + ' window'; },
+    lowWin: function (n) { return '🟡 ' + n + ' under the free-shipping line'; },
+    overWin: function (n, cap) { return '🔴 ' + n + ' item(s) over ' + cap + ' on their own'; },
+    share: 'Copy a link to this split',
+    order: function (n) { return 'Order ' + n; },
+    day: function (d) { return '· day ' + d; },
+    overStatus: function (cap, vat) { return 'This item alone is over ' + cap + '. You will pay 18% VAT on the whole amount (about ' + vat + '). Amazon shows it as an "Import Fees Deposit" at checkout.'; },
+    lowStatus: function (need, lo, hi, cap) { return 'You are ' + need + ' short of free shipping. Add a small item costing ' + lo + '–' + hi + ' (<a href="products.html#small">small top-up items</a>), or pay for shipping. If you pay for shipping, keep products plus shipping together at or under ' + cap + '.'; },
+    okStatus: function (room) { return 'In the window: free shipping (on items marked for it) and no VAT. Room left: ' + room + '.'; },
+    cartBtn: 'Add this order to my Amazon cart',
+    cartNote: 'The button adds the items in the default size and color — check them in your Amazon cart before paying.',
+    cartMissing: function (n) { return ' ' + n + ' item(s) in this order have no direct link — add them manually.'; },
+    gapTip: function (gap) { return '📅 <strong>Leave ' + gap + ' days between orders.</strong> Several packages from the same seller to the same person, shipped within 72 hours, can be treated as one shipment, and then VAT is charged on the combined total. Place each order after the previous one has shipped, and at least ' + gap + ' days after it.'; },
+    heuristic: function (n) { return 'With more than ' + n + ' items the split is calculated with a fast method instead of checking every option. It is good, but not always the best.'; },
+    barTitle: 'Free-shipping line',
+    pasteErr: 'We could not find prices in that text. Try copying the whole Amazon cart page (Ctrl+A, then Ctrl+C) and pasting again, or fill the items in manually.',
+    pasteOk: function (n) { return 'Found ' + n + ' items in your cart. Check the prices and quantities — every row can be edited.'; },
+    pasteLinks: function (n) { return 'Added ' + n + ' items from the links. Fill in the prices from your Amazon cart.'; },
+    amazonProduct: function (n) { return 'Amazon product ' + n; },
+    copied: 'Link copied ✓', copyPrompt: 'Copy this link:'
+  } : {
+    example: ['מעיל סקי', 'מכנסי סקי', 'כפפות', 'משקפי סקי', 'בלקלבה', 'גרבי מרינו (זוג)'],
+    item: 'פריט', itemPh: 'למשל: כפפות', price: 'מחיר ($)', qty: 'כמות', del: 'מחיקת הפריט',
+    itemN: function (n) { return 'פריט ' + n; },
+    empty: 'הוסיפו את המחירים מסל הקניות באמזון (בדולרים), ונחלק אותם להזמנות.',
+    bad: function (n) { return '⚠️ יש ' + n + ' מחירים שלא הצלחנו לקרוא (סומנו באדום). כתבו מספר בלבד, למשל 24.99.'; },
+    summary: function (n, total, orders) { return n + ' פריטים, ' + total + ' בסך הכל → ' + orders + (orders === 1 ? ' הזמנה' : ' הזמנות'); },
+    okWin: function (n, min, cap) { return '✅ ' + n + ' בחלון ' + min + '–' + cap; },
+    lowWin: function (n) { return '🟡 ' + n + ' מתחת לרף המשלוח החינמי'; },
+    overWin: function (n, cap) { return '🔴 ' + n + ' פריטים מעל ' + cap + ' לבד'; },
+    share: 'העתיקו קישור לחלוקה',
+    order: function (n) { return 'הזמנה ' + n; },
+    day: function (d) { return '· יום ' + d; },
+    overStatus: function (cap, vat) { return 'הפריט לבד עובר את ' + cap + '. ישולם 18% מע"מ על כל הסכום (בערך ' + vat + '). אמזון תציג את זה כ-"Import Fees Deposit" בקופה.'; },
+    lowStatus: function (need, lo, hi, cap) { return 'חסרים ' + need + ' למשלוח חינם. אפשר להוסיף פריט קטן שעולה ' + lo + '–' + hi + ' (<a href="products.html#small">פריטים קטנים להשלמה</a>), או לשלם משלוח. אם משלמים משלוח, כדאי שגם המוצרים יחד עם דמי המשלוח לא יעברו ' + cap + '.'; },
+    okStatus: function (room) { return 'בתוך החלון: משלוח חינם (על מוצרים שמסומנים לכך) ובלי מע"מ. נשאר מקום ל-' + room + '.'; },
+    cartBtn: 'הוסיפו את ההזמנה לסל באמזון',
+    cartNote: 'הכפתור מוסיף את הפריטים במידה ובצבע ברירת המחדל — בדקו בסל באמזון לפני התשלום.',
+    cartMissing: function (n) { return ' ' + n + ' פריטים בהזמנה בלי קישור ישיר — הוסיפו אותם ידנית.'; },
+    gapTip: function (gap) { return '📅 <strong>מרווח של ' + gap + ' ימים בין הזמנות.</strong> כמה חבילות מאותו ספק לאותו אדם שנשלחות בהפרש של עד 72 שעות עלולות להיחשב כמשלוח אחד, ואז המע"מ מחושב על הסכום של כולן יחד. בצעו כל הזמנה אחרי שהקודמת כבר יצאה למשלוח, ולפחות ' + gap + ' ימים אחריה.'; },
+    heuristic: function (n) { return 'עם יותר מ-' + n + ' פריטים החלוקה מחושבת בשיטה מהירה ולא בבדיקה של כל האפשרויות. היא טובה, אבל לא תמיד הכי טובה.'; },
+    barTitle: 'רף משלוח חינם',
+    pasteErr: 'לא הצלחנו לזהות מחירים מהטקסט. נסו להעתיק את כל עמוד הסל באמזון (Ctrl+A ואז Ctrl+C) ולהדביק שוב, או מלאו ידנית.',
+    pasteOk: function (n) { return 'זיהינו ' + n + ' פריטים מהסל. בדקו שהמחירים והכמויות נכונים — אפשר לתקן כל שורה.'; },
+    pasteLinks: function (n) { return 'הוספנו ' + n + ' פריטים מהקישורים. השלימו את המחירים מהסל באמזון.'; },
+    amazonProduct: function (n) { return 'מוצר מאמזון ' + n; },
+    copied: 'הקישור הועתק ✓', copyPrompt: 'העתיקו את הקישור:'
+  };
   var EXAMPLE = [
-    { name: 'מעיל סקי', price: '44.99', qty: 1 },
-    { name: 'מכנסי סקי', price: '39.99', qty: 1 },
-    { name: 'כפפות', price: '19.99', qty: 1 },
-    { name: 'משקפי סקי', price: '27.99', qty: 1 },
-    { name: 'בלקלבה', price: '9.99', qty: 1 },
-    { name: 'גרבי מרינו (זוג)', price: '14.99', qty: 2 }
+    { name: T.example[0], price: '44.99', qty: 1 },
+    { name: T.example[1], price: '39.99', qty: 1 },
+    { name: T.example[2], price: '19.99', qty: 1 },
+    { name: T.example[3], price: '27.99', qty: 1 },
+    { name: T.example[4], price: '9.99', qty: 1 },
+    { name: T.example[5], price: '14.99', qty: 2 }
   ];
 
   var rowsEl = root.querySelector('[data-rows]');
@@ -51,13 +107,13 @@
     var i = rowsEl.children.length + 1;
     var row = $('div', { 'class': 'sp-row' });
     row.innerHTML =
-      '<label class="sp-name"><span class="sp-lbl">פריט</span>' +
-      '<input type="text" name="name" placeholder="למשל: כפפות" value="' + esc(item.name) + '" aria-label="שם הפריט ' + i + '"></label>' +
-      '<label class="sp-price"><span class="sp-lbl">מחיר ($)</span>' +
-      '<input type="text" name="price" inputmode="decimal" dir="ltr" placeholder="0.00" value="' + esc(item.price) + '" aria-label="מחיר בדולרים לפריט ' + i + '"></label>' +
-      '<label class="sp-qty"><span class="sp-lbl">כמות</span>' +
-      '<input type="number" name="qty" min="1" max="20" step="1" dir="ltr" value="' + (item.qty || 1) + '" aria-label="כמות לפריט ' + i + '"></label>' +
-      '<button type="button" class="sp-del" aria-label="מחיקת הפריט">✕</button>';
+      '<label class="sp-name"><span class="sp-lbl">' + T.item + '</span>' +
+      '<input type="text" name="name" placeholder="' + T.itemPh + '" value="' + esc(item.name) + '" aria-label="' + T.item + ' ' + i + '"></label>' +
+      '<label class="sp-price"><span class="sp-lbl">' + T.price + '</span>' +
+      '<input type="text" name="price" inputmode="decimal" dir="ltr" placeholder="0.00" value="' + esc(item.price) + '" aria-label="' + T.price + ' ' + i + '"></label>' +
+      '<label class="sp-qty"><span class="sp-lbl">' + T.qty + '</span>' +
+      '<input type="number" name="qty" min="1" max="20" step="1" dir="ltr" value="' + (item.qty || 1) + '" aria-label="' + T.qty + ' ' + i + '"></label>' +
+      '<button type="button" class="sp-del" aria-label="' + T.del + '">✕</button>';
     row.dataset.asin = item.asin || '';
     rowsEl.appendChild(row);
     return row;
@@ -73,7 +129,7 @@
       if (!rawPrice && !name) return;
       if (price === null) { bad++; return; }
       for (var q = 0; q < qty; q++) {
-        out.push({ name: name || ('פריט ' + (idx + 1)), price: price, unit: qty > 1 ? (q + 1) + '/' + qty : '', asin: row.dataset.asin || matchAsin(name) });
+        out.push({ name: name || T.itemN(idx + 1), price: price, unit: qty > 1 ? (q + 1) + '/' + qty : '', asin: row.dataset.asin || matchAsin(name) });
       }
     });
     return { items: out, bad: bad };
@@ -207,7 +263,7 @@
     save();
     syncHash();
     if (!items.length) {
-      resultEl.innerHTML = '<p class="sp-empty">הוסיפו את המחירים מסל הקניות באמזון (בדולרים), ונחלק אותם להזמנות.</p>';
+      resultEl.innerHTML = '<p class="sp-empty">' + T.empty + '</p>';
       return;
     }
     var over = items.filter(function (it) { return it.price > cap; });
@@ -227,15 +283,14 @@
     var lowCount = orders.filter(function (o) { return !o.over && o.sum < min; }).length;
 
     var html = '';
-    if (read.bad) html += '<p class="sp-warn">⚠️ יש ' + read.bad + ' מחירים שלא הצלחנו לקרוא (סומנו באדום). כתבו מספר בלבד, למשל 24.99.</p>';
-    html += '<div class="sp-summary"><strong>' + items.length + ' פריטים, ' + money(total) + ' בסך הכל → ' +
-      orders.length + (orders.length === 1 ? ' הזמנה' : ' הזמנות') + '</strong>';
+    if (read.bad) html += '<p class="sp-warn">' + T.bad(read.bad) + '</p>';
+    html += '<div class="sp-summary"><strong>' + T.summary(items.length, money(total), orders.length) + '</strong>';
     var bits = [];
-    if (okCount) bits.push('✅ ' + okCount + ' בחלון ' + money(min) + '–' + money(cap));
-    if (lowCount) bits.push('🟡 ' + lowCount + ' מתחת לרף המשלוח החינמי');
-    if (over.length) bits.push('🔴 ' + over.length + ' פריטים מעל ' + money(cap) + ' לבד');
+    if (okCount) bits.push(T.okWin(okCount, money(min), money(cap)));
+    if (lowCount) bits.push(T.lowWin(lowCount));
+    if (over.length) bits.push(T.overWin(over.length, money(cap)));
     html += '<span>' + bits.join(' · ') + '</span>' +
-      '<span class="sp-share"><button type="button" class="button small" data-share>העתיקו קישור לחלוקה</button> <span data-share-msg aria-live="polite"></span></span></div>';
+      '<span class="sp-share"><button type="button" class="button small" data-share>' + T.share + '</button> <span data-share-msg aria-live="polite"></span></span></div>';
 
     html += '<ol class="sp-orders">';
     orders.forEach(function (o, k) {
@@ -243,20 +298,18 @@
       var cls = o.over ? 'is-over' : (o.sum < min ? 'is-low' : 'is-ok');
       var status;
       if (o.over) {
-        status = 'הפריט לבד עובר את ' + money(cap) + '. ישולם 18% מע"מ על כל הסכום (בערך ' + money(o.sum * 0.18) +
-          '). אמזון תציג את זה כ-"Import Fees Deposit" בקופה.';
+        status = T.overStatus(money(cap), money(o.sum * 0.18));
       } else if (o.sum < min) {
         var need = min - o.sum, room = cap - o.sum;
-        status = 'חסרים ' + money(need) + ' למשלוח חינם. אפשר להוסיף פריט קטן שעולה ' + money(need) + '–' + money(room) +
-          ' (<a href="products.html#small">פריטים קטנים להשלמה</a>), או לשלם משלוח. אם משלמים משלוח, כדאי שגם המוצרים יחד עם דמי המשלוח לא יעברו ' + money(cap) + '.';
+        status = T.lowStatus(money(need), money(need), money(room), money(cap));
       } else {
-        status = 'בתוך החלון: משלוח חינם (על מוצרים שמסומנים לכך) ובלי מע"מ. נשאר מקום ל-' + money(cap - o.sum) + '.';
+        status = T.okStatus(money(cap - o.sum));
       }
-      html += '<li class="sp-order ' + cls + '"><div class="sp-order-head"><span class="sp-order-title">הזמנה ' + (k + 1) +
-        (orders.length > 1 ? ' <span class="sp-day">· יום ' + day + '</span>' : '') + '</span>' +
+      html += '<li class="sp-order ' + cls + '"><div class="sp-order-head"><span class="sp-order-title">' + T.order(k + 1) +
+        (orders.length > 1 ? ' <span class="sp-day">' + T.day(day) + '</span>' : '') + '</span>' +
         '<span class="sp-order-sum" dir="ltr">' + money(o.sum) + '</span></div>' +
         '<div class="sp-bar"><span style="width:' + Math.min(100, o.sum / cap * 100).toFixed(1) + '%"></span>' +
-        '<i style="right:' + (min / cap * 100).toFixed(1) + '%" title="רף משלוח חינם"></i></div><ul>';
+        '<i style="' + (EN ? 'left:' : 'right:') + (min / cap * 100).toFixed(1) + '%" title="' + T.barTitle + '"></i></div><ul>';
       o.items.forEach(function (it) {
         html += '<li><span>' + esc(it.name) + (it.unit ? ' <small>(' + it.unit + ')</small>' : '') + '</span><span dir="ltr">' + money(it.price) + '</span></li>';
       });
@@ -270,9 +323,9 @@
           if (g) g.qty++; else groups.push({ asin: it.asin, qty: 1 });
         });
         if (groups.length) {
-          html += '<p class="sp-cart"><a class="button small" href="' + cartUrl(groups) + '" target="_blank" rel="nofollow sponsored noopener">הוסיפו את ההזמנה לסל באמזון</a></p>' +
-            '<p class="sp-note">הכפתור מוסיף את הפריטים במידה ובצבע ברירת המחדל — בדקו בסל באמזון לפני התשלום.' +
-            (missing ? ' ' + missing + ' פריטים בהזמנה בלי קישור ישיר — הוסיפו אותם ידנית.' : '') + '</p>';
+          html += '<p class="sp-cart"><a class="button small" href="' + cartUrl(groups) + '" target="_blank" rel="nofollow sponsored noopener">' + T.cartBtn + '</a></p>' +
+            '<p class="sp-note">' + T.cartNote +
+            (missing ? T.cartMissing(missing) : '') + '</p>';
         }
       }
       html += '</li>';
@@ -280,12 +333,10 @@
     html += '</ol>';
 
     if (orders.length > 1) {
-      html += '<div class="tip sp-gap">📅 <strong>מרווח של ' + gap + ' ימים בין הזמנות.</strong> כמה חבילות מאותו ספק לאותו אדם שנשלחות בהפרש של עד 72 שעות ' +
-        'עלולות להיחשב כמשלוח אחד, ואז המע"מ מחושב על הסכום של כולן יחד. בצעו כל הזמנה אחרי שהקודמת כבר יצאה למשלוח, ולפחות ' +
-        gap + ' ימים אחריה.</div>';
+      html += '<div class="tip sp-gap">' + T.gapTip(gap) + '</div>';
     }
     if (fit.length > EXACT_LIMIT) {
-      html += '<p class="sp-note">עם יותר מ-' + EXACT_LIMIT + ' פריטים החלוקה מחושבת בשיטה מהירה ולא בבדיקה של כל האפשרויות. היא טובה, אבל לא תמיד הכי טובה.</p>';
+      html += '<p class="sp-note">' + T.heuristic(EXACT_LIMIT) + '</p>';
     }
     resultEl.innerHTML = html;
   }
@@ -359,7 +410,7 @@
             if (qm) { qty = Math.max(1, Math.min(20, parseInt(qm[1], 10) || 1)); break; }
             if (priceRe.test(lines[j]) && !skipRe.test(lines[j])) break;
           }
-          var nm = lastTitle || ('פריט ' + (items.length + 1));
+          var nm = lastTitle || T.itemN(items.length + 1);
           items.push({ name: nm, price: price.toFixed(2), qty: qty, asin: matchAsin(nm) });
           lastTitle = '';
         }
@@ -373,13 +424,13 @@
     if (!items.length) {
       lines.forEach(function (l) {
         var bm = l.match(/^(\d{1,4}\.\d{2})$/);
-        if (bm) items.push({ name: 'פריט ' + (items.length + 1), price: parseFloat(bm[1]).toFixed(2), qty: 1 });
+        if (bm) items.push({ name: T.itemN(items.length + 1), price: parseFloat(bm[1]).toFixed(2), qty: 1 });
       });
     }
     if (!items.length) {
       var seen = {}, asins = [], am, re = /(?:dp|gp\/product|product)\/([A-Z0-9]{10})/g;
       while ((am = re.exec(text))) { if (!seen[am[1]]) { seen[am[1]] = 1; asins.push(am[1]); } }
-      asins.forEach(function (a, idx) { items.push({ name: 'מוצר מאמזון ' + (idx + 1), price: '', qty: 1, asin: a }); });
+      asins.forEach(function (a, idx) { items.push({ name: T.amazonProduct(idx + 1), price: '', qty: 1, asin: a }); });
     }
     return items;
   }
@@ -389,7 +440,7 @@
     if (!ta) return;
     var items = parseCartText(ta.value);
     if (!items.length) {
-      if (msg) { msg.className = 'sp-paste-msg is-err'; msg.textContent = 'לא הצלחנו לזהות מחירים מהטקסט. נסו להעתיק את כל עמוד הסל באמזון (Ctrl+A ואז Ctrl+C) ולהדביק שוב, או מלאו ידנית.'; }
+      if (msg) { msg.className = 'sp-paste-msg is-err'; msg.textContent = T.pasteErr; }
       return;
     }
     rowsEl.innerHTML = '';
@@ -398,9 +449,7 @@
     var priced = items.filter(function (it) { return it.price; }).length;
     if (msg) {
       msg.className = 'sp-paste-msg is-ok';
-      msg.textContent = priced
-        ? 'זיהינו ' + items.length + ' פריטים מהסל. בדקו שהמחירים והכמויות נכונים — אפשר לתקן כל שורה.'
-        : 'הוספנו ' + items.length + ' פריטים מהקישורים. השלימו את המחירים מהסל באמזון.';
+      msg.textContent = priced ? T.pasteOk(items.length) : T.pasteLinks(items.length);
     }
   }
 
@@ -429,10 +478,10 @@
     } else if (t.hasAttribute('data-share')) {
       syncHash();
       var msgEl = root.querySelector('[data-share-msg]');
-      var done = function () { if (msgEl) msgEl.textContent = 'הקישור הועתק ✓'; };
+      var done = function () { if (msgEl) msgEl.textContent = T.copied; };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(location.href).then(done, function () { window.prompt('העתיקו את הקישור:', location.href); });
-      } else { window.prompt('העתיקו את הקישור:', location.href); }
+        navigator.clipboard.writeText(location.href).then(done, function () { window.prompt(T.copyPrompt, location.href); });
+      } else { window.prompt(T.copyPrompt, location.href); }
     }
   });
   root.addEventListener('paste', function (e) {
