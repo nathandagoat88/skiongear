@@ -92,7 +92,7 @@ Guides exist to help visitors choose and buy the right gear.
 
 ## Current work
 
-- Bermi: English version slice 1 (bilingual build, HE|EN switch, /en/ home+products+about+disclosure)
+- Bermi: simplification pass (3-door homepage, kits-first products, calmer calculator, sticky mobile bar)
 
 ## Known to-dos
 
@@ -138,3 +138,4 @@ Guides exist to help visitors choose and buy the right gear.
 - 2026-12-22 — Order splitter: paste-your-cart (visitors paste their Amazon cart page text; prices/quantities parsed locally in the browser; product-link paste adds rows to price manually). (Bermi)
 - 2026-12-22 — Order splitter: per-order "add to Amazon cart" buttons (ASIN cart links with the associate tag, from pasted product links or catalog name matching), shareable split links (#c= state), and phone/app paste instructions. (Bermi)
 - 2026-12-22 — English version slice 1: bilingual build (lang/dir template, HE|EN switch in header, hreflang pairs), /en/ home, products (25 products, English names/notes), about and disclosure for English-speaking Israelis; calculator and guides stay Hebrew until slice 2. (Bermi)
+- 2026-12-22 — Simplification pass: 3-door homepage (HE+EN, guide grid moved to new guides.html index, top-3 guides on home), ready kits first on products pages (beginner kit add-to-cart button; kids + add-ons kits open the splitter with example prices), calculator preloads the example and hides manual rows behind a toggle, nav shrunk to Calculator/Products/Guides, sticky mobile bottom bar. (Bermi)

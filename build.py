@@ -6,6 +6,7 @@ Paste each tagged Amazon link into products.json ("link"), set the store tag
 and site URL in config.json, run this again, and upload the ./site folder.
 No dependencies beyond Python 3.
 """
+import base64
 import html
 import json
 import re
@@ -212,10 +213,9 @@ def header(pre, lang="he", alt_path=None):
         return f"""<header id="topbar">
   <a class="logo" href="{pre}en/index.html">{icon('snowflake', 24, 'logo-ico')}<span>{html.escape(SITE_NAME)}</span></a>
   <nav>
-    <a href="{pre}index.html#guides">Guides</a>
+    <a href="{pre}split-calculator.html">Calculator</a>
     <a href="{pre}en/products.html">Products</a>
-    <a href="{pre}split-calculator.html">Order splitter</a>
-    <a class="ig-pill" href="{IG}" target="_blank" rel="noopener">{icon('instagram', 16, 'ig-ico')}<span>Instagram</span></a>
+    <a href="{pre}guides.html">Guides</a>
     {lang_switch(pre, lang, alt_path)}
   </nav>
 </header>
@@ -223,15 +223,25 @@ def header(pre, lang="he", alt_path=None):
     return f"""<header id="topbar">
   <a class="logo" href="{pre}index.html">{icon('snowflake', 24, 'logo-ico')}<span>{html.escape(SITE_NAME)}</span></a>
   <nav>
-    <a href="{pre}index.html#guides">המדריכים</a>
-    <a href="{pre}products.html">המוצרים</a>
-    <a href="{pre}split-calculator.html">מחשבון פיצול</a>
-    <a class="ig-pill" href="{IG}" target="_blank" rel="noopener">{icon('instagram', 16, 'ig-ico')}<span>אינסטגרם</span></a>
+    <a href="{pre}split-calculator.html">מחשבון</a>
+    <a href="{pre}products.html">מוצרים</a>
+    <a href="{pre}guides.html">מדריכים</a>
     {lang_switch(pre, lang, alt_path)}
   </nav>
 </header>
 <div class="disclosure-bar">{DISCLOSURE_SHORT} <a href="{pre}disclosure.html">פרטים</a></div>"""
 
+
+
+def sticky_bar(pre, lang="he"):
+    """Thumb-friendly bottom bar on phones: the two things visitors do."""
+    if lang == "en":
+        return (f'<nav class="sticky-bar" aria-label="Quick actions">'
+                f'<a href="{pre}split-calculator.html">Calculator</a>'
+                f'<a href="{pre}en/products.html">Products</a></nav>')
+    return (f'<nav class="sticky-bar" aria-label="פעולות מהירות">'
+            f'<a href="{pre}split-calculator.html">מחשבון</a>'
+            f'<a href="{pre}products.html">מוצרים</a></nav>')
 
 def author_box(pre):
     mail = (f' · <a href="mailto:{html.escape(AUTHOR_EMAIL)}" dir="ltr">{html.escape(AUTHOR_EMAIL)}</a>'
@@ -342,6 +352,7 @@ def page(title, description, sections, path, extra_head="", scripts=(), lang="he
 {header(pre, lang, alt_path)}
 {sections}
 {footer(pre, lang)}
+{sticky_bar(pre, lang)}
 </div>
 <script src="{pre}assets/js/jquery.min.js"></script>
 <script src="{pre}assets/js/jquery.scrollex.min.js"></script>
@@ -355,6 +366,98 @@ def page(title, description, sections, path, extra_head="", scripts=(), lang="he
 </html>
 """
 
+
+
+# Ready kits shown first on the products pages: one decision instead of 25.
+# mode "cart": every item has an ASIN, button adds the kit to the Amazon cart.
+# mode "calc": items have no direct ASINs yet, button opens the splitter
+# prefilled with example (midpoint) prices the visitor must check on Amazon.
+KITS = [
+    {"id": "beginner", "mode": "cart", "checked": True,
+     "name_he": "ערכת מתחילים", "name_en": "Beginner kit",
+     "items": [("trendoux-gloves", None), ("achiou-balaclava", None), ("merino-socks", None)],
+     "total_he": "עד כ-₪260 לפני משלוח", "total_en": "Up to about ₪260 before shipping",
+     "note_he": "הכפתור מוסיף את שלושת הפריטים לסל באמזון במידה ובצבע ברירת המחדל — בדקו מידה וצבע, ושהסכום נשאר מתחת ל-$75. אם עבר, חלקו במחשבון והשאירו 3 ימים בין הזמנות.",
+     "note_en": "The button adds all three items to your Amazon cart in the default size and color — check size and color, and that the total stays under $75. If it goes over, split it with the calculator and leave 3 days between orders."},
+    {"id": "kids", "mode": "calc", "checked": False,
+     "name_he": "ערכת ילדים", "name_en": "Kids kit",
+     "items": [("arctix-kids-pants", 35), ("kids-ski-helmet", 40), ("kids-ski-goggles", 22), ("kids-mittens", 18)],
+     "total_he": "בערך $82–150 לפני משלוח (טווחים משוערים)", "total_en": "About $82–150 before shipping (estimated ranges)",
+     "note_he": "הכפתור פותח את המחשבון עם מחירי דוגמה באמצע הטווח — בדקו את המחירים האמיתיים באמזון ועדכנו. הערכה כולה מעל $75, אז היא מתחלקת לשתי הזמנות עם 3 ימים ביניהן.",
+     "note_en": "The button opens the calculator with example mid-range prices — check the real prices on Amazon and update them. The full kit is over $75, so it splits into two orders with 3 days between them."},
+    {"id": "addons", "mode": "calc", "checked": False,
+     "name_he": "ערכת השלמות קטנות", "name_en": "Small add-ons kit",
+     "items": [("hothands-warmers", 12), ("glove-liners", 12), ("neck-gaiter", 12), ("spf-lip-balm", 8), ("anti-fog-wipes", 10)],
+     "total_he": "עד כ-$67 (משוער)", "total_en": "Up to about $67 (estimated)",
+     "note_he": "פריטים קטנים להשלמת הזמנה לרף המשלוח החינמי (~$49) בלי לעבור את $75. הכפתור פותח את המחשבון עם מחירי דוגמה — בדקו את המחירים האמיתיים באמזון.",
+     "note_en": "Small items for topping an order up to the free-shipping line (~$49) without passing $75. The button opens the calculator with example prices — check the real prices on Amazon."},
+]
+
+
+def kit_card(kit, pre, lang):
+    pids = [pid for pid, _ in kit["items"]]
+    imgs = ""
+    for pid in pids:
+        p = PRODUCTS[pid]
+        name = p.get("name_en", p["name"]) if lang == "en" else p["name"]
+        if p.get("image"):
+            imgs += f'<img src="{pre}{html.escape(p["image"])}" alt="{html.escape(name)}" loading="lazy" width="800" height="800">'
+        else:
+            imgs += f'<span class="kit-ico">{icon(p.get("icon", CAT_ICON.get(p["category"], "snowflake")), 40)}</span>'
+    inside = "".join(
+        f'<li>{html.escape(PRODUCTS[pid].get("name_en", PRODUCTS[pid]["name"]) if lang == "en" else PRODUCTS[pid]["name"])}</li>'
+        for pid in pids)
+    if kit["checked"]:
+        checked = CONFIG.get("prices_checked_en" if lang == "en" else "prices_checked", "")
+        checked_line = (f' <span class="product-checked">(checked {html.escape(checked)})</span>' if lang == "en"
+                        else f' <span class="product-checked">(נבדק ב-{html.escape(checked)})</span>') if checked else ""
+    else:
+        checked_line = ""
+    if kit["mode"] == "cart":
+        q = [f"AssociateTag={quote_plus(CONFIG.get('associate_tag', ''))}"]
+        for i, pid in enumerate(pids, 1):
+            asin = re.search(r"/dp/([A-Z0-9]{10})", PRODUCTS[pid].get("link", "")).group(1)
+            q += [f"ASIN.{i}={asin}", f"Quantity.{i}=1"]
+        href = "https://www.amazon.com/gp/aws/cart/add.html?" + "&".join(q)
+        btn = "Add the kit to my Amazon cart" if lang == "en" else "הוסיפו את הערכה לסל באמזון"
+        rel = ' target="_blank" rel="sponsored nofollow noopener"'
+    else:
+        rows = [{"name": PRODUCTS[pid].get("name_en", PRODUCTS[pid]["name"]),
+                 "price": f"{price:.2f}", "qty": "1", "asin": ""} for pid, price in kit["items"]]
+        code = base64.urlsafe_b64encode(json.dumps(rows, ensure_ascii=False).encode()).decode().rstrip("=")
+        href = f"{pre}split-calculator.html#c={code}"
+        btn = "Open in the calculator" if lang == "en" else "פתחו במחשבון"
+        rel = ""
+    return f"""
+<div class="kit-card">
+  <div class="kit-imgs">{imgs}</div>
+  <h3>{html.escape(kit["name_en"] if lang == "en" else kit["name_he"])}</h3>
+  <ul class="kit-inside">{inside}</ul>
+  <p class="kit-total">{html.escape(kit["total_en"] if lang == "en" else kit["total_he"])}{checked_line}</p>
+  <a class="btn" href="{html.escape(href)}"{rel}>{btn}</a>
+  <p class="product-small">{html.escape(kit["note_en"] if lang == "en" else kit["note_he"])}</p>
+</div>"""
+
+
+def kits_section(pre, lang):
+    cards = "".join(kit_card(k, pre, lang) for k in KITS)
+    if lang == "en":
+        return f"""
+<section class="wrapper style1 tool-wrap kits-wrap" id="kits">
+  <div class="inner">
+    <h2>Ready kits — start here</h2>
+    <p>Three ready-made bundles, so you don't have to pick item by item. One button per kit.</p>
+    <div class="kits">{cards}</div>
+  </div>
+</section>"""
+    return f"""
+<section class="wrapper style1 tool-wrap kits-wrap" id="kits">
+  <div class="inner">
+    <h2>ערכות מוכנות — מתחילים כאן</h2>
+    <p>שלוש ערכות מוכנות, כדי שלא תצטרכו לבחור פריט-פריט. כפתור אחד לכל ערכה.</p>
+    <div class="kits">{cards}</div>
+  </div>
+</section>"""
 
 PRICE_BANDS = [("small", "פריטים קטנים להשלמה"), ("medium", "פריטים בינוניים"), ("large", "פריטים גדולים"), ("vat", "מעל התקרה (עם מע\"מ)")]
 PRICE_BANDS_EN = [("small", "Small top-up items"), ("medium", "Medium items"), ("large", "Large items"), ("vat", "Over the cap (VAT applies)")]
@@ -414,8 +517,10 @@ def products_page(posts, lang="he"):
     <p class="prod-count">{len(pids)} products · price ranges in shekels, before shipping. <a href="../split-calculator.html">Got a cart ready? Split it into orders with the calculator (in Hebrew for now) \u2192</a></p>
   </div>
 </section>
+{kits_section("../", "en")}
 <section class="wrapper style1 tool-wrap">
   <div class="inner">
+    <h2>All products</h2>
     <div class="prod-filters" id="small">
       <div class="filter-chips" role="group" aria-label="Filter by type"><span class="fl">Type:</span><button type="button" class="chip is-active" data-cat="all">All</button>{cat_chips}</div>
       <div class="filter-chips" role="group" aria-label="Filter by order size"><span class="fl">In the order:</span><button type="button" class="chip is-active" data-band="all">All</button>{band_chips}</div>
@@ -435,8 +540,10 @@ def products_page(posts, lang="he"):
     <p class="prod-count">{len(pids)} מוצרים · טווחי המחירים בשקלים, לפני משלוח. <a href="split-calculator.html">יש לכם סל מוכן? חלקו אותו להזמנות במחשבון ←</a></p>
   </div>
 </section>
+{kits_section("", "he")}
 <section class="wrapper style1 tool-wrap">
   <div class="inner">
+    <h2>כל המוצרים</h2>
     <div class="prod-filters" id="small">
       <div class="filter-chips" role="group" aria-label="סינון לפי סוג"><span class="fl">סוג:</span><button type="button" class="chip is-active" data-cat="all">הכל</button>{cat_chips}</div>
       <div class="filter-chips" role="group" aria-label="סינון לפי גודל בהזמנה"><span class="fl">בהזמנה:</span><button type="button" class="chip is-active" data-band="all">הכל</button>{band_chips}</div>
@@ -539,6 +646,29 @@ def main():
         page(f"{SITE_NAME} | ציוד סקי מאמזון בלי מכס", CONFIG["description"], home, "index.html"),
         encoding="utf-8",
     )
+    guide_items = "\n".join(
+        f'<li><a href="posts/{p["slug"]}.html">{html.escape(p["title"])}</a>'
+        f'<span>{html.escape(p["description"])}</span></li>' for p in posts)
+    guides_sections = f"""
+<section class="wrapper style1 tool-head">
+  <div class="inner">
+    <p class="crumbs"><a href="index.html">ראשי</a> / מדריכים</p>
+    <h1>כל המדריכים</h1>
+    <p class="major">{len(posts)} מדריכים בעברית על ציוד סקי: מה לקנות, מה שווה את הכסף, ואיך להזמין נכון.</p>
+  </div>
+</section>
+<section class="wrapper style1 tool-wrap">
+  <div class="inner">
+    <ul class="guides-list">
+{guide_items}
+    </ul>
+  </div>
+</section>"""
+    (OUT / "guides.html").write_text(
+        page(f"כל המדריכים | {SITE_NAME}", "כל מדריכי ציוד הסקי בעברית: מה לקנות מאמזון, מה לשכור, ואיך להזמין מתחת לתקרת הפטור ממע\"מ.",
+             guides_sections, "guides.html"),
+        encoding="utf-8",
+    )
     for name, title in [("about", "אודות"), ("disclosure", "גילוי נאות"), ("privacy", "מדיניות פרטיות")]:
         body = render_body((CONTENT / f"{name}.html").read_text(encoding="utf-8"))
         sections = f'<section class="wrapper style1 post-wrap simple-page"><div class="inner post-body">{body}</div></section>'
@@ -593,7 +723,7 @@ def main():
     <h1>אופס, הדף הזה ירד מהמסלול</h1>
     <p class="major">הקישור שחיפשתם לא קיים או שהדף עבר מקום. הנה הדרך חזרה למדריכים:</p>
     <ul class="actions special">
-      <li><a class="button primary" href="index.html#guides">לכל המדריכים</a></li>
+      <li><a class="button primary" href="guides.html">לכל המדריכים</a></li>
       <li><a class="button" href="posts/amazon-ski-gear-israel-guide.html">המדריך המלא למתחילים</a></li>
     </ul>
   </div>
@@ -603,7 +733,7 @@ def main():
         encoding="utf-8",
     )
 
-    urls = [("index.html", "2026-12-21"), ("about.html", "2026-12-21"), ("disclosure.html", "2026-12-18"), ("privacy.html", "2026-12-18"), ("products.html", "2026-12-21"), ("split-calculator.html", "2026-12-21"),
+    urls = [("index.html", "2026-12-22"), ("guides.html", "2026-12-22"), ("about.html", "2026-12-21"), ("disclosure.html", "2026-12-18"), ("privacy.html", "2026-12-18"), ("products.html", "2026-12-22"), ("split-calculator.html", "2026-12-22"),
             ("en/index.html", "2026-12-22"), ("en/products.html", "2026-12-22"), ("en/about.html", "2026-12-22"), ("en/disclosure.html", "2026-12-22")] + \
            [(f"posts/{p['slug']}.html", iso_date(p)) for p in posts]
     if BASE_URL:

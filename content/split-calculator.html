@@ -17,7 +17,6 @@ description: הכניסו את המחירים מסל הקניות באמזון, 
         <div class="sp-toolbar">
           <h2>הסל שלכם</h2>
           <div class="sp-actions">
-            <button type="button" class="button small" data-example>מלאו דוגמה</button>
             <button type="button" class="button small" data-clear>ניקוי</button>
           </div>
         </div>
@@ -35,6 +34,9 @@ description: הכניסו את המחירים מסל הקניות באמזון, 
             <span class="sp-paste-msg" data-paste-msg aria-live="polite"></span>
           </div>
         </div>
+        <p class="sp-note sp-example-note">מוצגת דוגמה — הדביקו את הסל שלכם למעלה והיא תתחלף בפריטים שלכם.</p>
+        <details class="sp-manual">
+          <summary>או הקלידו מחירים בעצמכם</summary>
         <div class="sp-rows" data-rows></div>
         <button type="button" class="button small sp-add" data-add>+ הוספת פריט</button>
         <details class="sp-settings">
@@ -45,6 +47,7 @@ description: הכניסו את המחירים מסל הקניות באמזון, 
             <label>ימים בין הזמנות<input type="number" name="gap" value="3" min="1" max="14" step="1" dir="ltr"></label>
           </div>
           <p class="sp-note">התקרה והרף משתנים מדי פעם. אם אמזון או רשות המסים מעדכנים אותם, שנו כאן.</p>
+        </details>
         </details>
         <p class="sp-privacy">🔒 הכל מחושב בדפדפן שלכם. שום דבר לא נשלח לשום מקום.</p>
       </div>
