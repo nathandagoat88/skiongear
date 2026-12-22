@@ -149,10 +149,10 @@ def product_card(pid, prefix="../", lang="he"):
     if not real:
         MISSING.add(pid)
     if lang == "en":
-        checked = CONFIG.get("prices_checked_en", "")
+        checked = p.get("checked_en", CONFIG.get("prices_checked_en", ""))
         checked_line = f' <span class="product-checked">(checked {html.escape(checked)})</span>' if checked and not p.get("unchecked") else ""
     else:
-        checked = CONFIG.get("prices_checked", "")
+        checked = p.get("checked", CONFIG.get("prices_checked", ""))
         checked_line = f' <span class="product-checked">(נבדק ב-{html.escape(checked)})</span>' if checked and not p.get("unchecked") else ""
     if p.get("image"):
         thumb = (f'<div class="product-thumb has-img">'
@@ -396,16 +396,20 @@ def page(title, description, sections, path, extra_head="", scripts=(), lang="he
 
 
 
-# Packages: the main thing on the site. Each aims at one $50-75 order.
+# Packages: the main thing on the site. Each is one $50-75 order.
+# "usd" is the package total as a range, set from prices checked on Amazon on
+# "checked"; it must stay inside $50-$75. Packages without it (kids) show the
+# sum of the items' estimated ranges.
 # If every item has an ASIN, the button adds the package to the Amazon cart;
 # otherwise there is one Amazon button per item.
+CHECKED = {"checked": "22 בדצמבר 2026", "checked_en": "22 December 2026"}
 KITS = [
     {"name_he": "מעיל + משקפי סקי", "name_en": "Jacket + goggles",
-     "items": ["camel-crown-jacket", "outdoormaster-goggles"]},
+     "items": ["camel-crown-jacket", "lamicall-goggles"], "usd": (55, 65), **CHECKED},
     {"name_he": "מכנסיים + משקפי סקי", "name_en": "Pants + goggles",
-     "items": ["outdoor-ventures-pants", "outdoormaster-goggles"]},
+     "items": ["outdoor-ventures-pants", "lamicall-goggles"], "usd": (65, 75), **CHECKED},
     {"name_he": "קסדה + משקפי סקי (סט אחד)", "name_en": "Helmet + goggles (one set)",
-     "items": ["odoland-helmet"]},
+     "items": ["odoland-helmet"], "usd": (50, 60), **CHECKED},
     {"name_he": "ילדים: מכנסיים + משקפי סקי", "name_en": "Kids: pants + goggles",
      "items": ["arctix-kids-pants", "kids-ski-goggles"]},
     {"name_he": "ילדים: קסדה + משקפי סקי", "name_en": "Kids: helmet + goggles",
@@ -430,15 +434,17 @@ def kit_card(kit, pre, lang):
             imgs += f'<span class="kit-ico">{icon(p.get("icon", CAT_ICON.get(p["category"], "snowflake")), 48)}</span>'
         inside += f'<li><a href="{html.escape(amazon_href(pid)[0])}"{rel}>{name(pid)}</a></li>'
 
-    lo = round(sum(usd_range(pid)[0] for pid in pids))
-    hi = round(sum(usd_range(pid)[1] for pid in pids))
-    if any(PRODUCTS[pid].get("unchecked") for pid in pids):
-        dated = "estimated" if en else "הערכה"
+    if kit.get("usd"):
+        lo, hi = kit["usd"]
+        aim = f"About ${lo}–${hi}" if en else f"בערך בין ${lo} ל-${hi}"
+        total = (f"Before shipping, checked {kit['checked_en']}" if en
+                 else f"לפני משלוח, נבדק ב-{kit['checked']}")
     else:
-        dated = f"checked {CONFIG['prices_checked_en']}" if en else f"נבדק ב-{CONFIG['prices_checked']}"
-    total = (f"Price range: about ${lo}–${hi} before shipping ({dated})" if en
-             else f"טווח מחיר: בערך בין ${lo} ל-${hi} לפני משלוח ({dated})")
-    aim = "Aim for $50–$75 in the Amazon cart" if en else "המטרה: בין $50 ל-$75 בסל באמזון"
+        lo = round(sum(usd_range(pid)[0] for pid in pids))
+        hi = round(sum(usd_range(pid)[1] for pid in pids))
+        aim = "Aim for $50–$75 in the cart" if en else "המטרה: בין $50 ל-$75 בסל"
+        total = (f"Estimated range: ${lo}–${hi} before shipping" if en
+                 else f"הערכה: בין ${lo} ל-${hi} לפני משלוח")
 
     if all(asin_of(pid) for pid in pids):
         q = [f"AssociateTag={quote_plus(CONFIG.get('associate_tag', ''))}"]
@@ -458,8 +464,8 @@ def kit_card(kit, pre, lang):
         note += ("Over $75? Order the items separately, 3 days apart." if en
                  else "עבר את $75? הזמינו כל פריט לבד, בהפרש של 3 ימים.")
     else:
-        note += ("Under ~$49 you may pay for shipping." if en
-                 else "מתחת ל-$49 בערך ייתכן שתשלמו על משלוח.")
+        note += ("Check that goggles are included." if en
+                 else "בדקו שהסט כולל משקפיים.")
     return f"""
 <div class="kit-card">
   <div class="kit-imgs">{imgs}</div>
