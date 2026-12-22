@@ -57,6 +57,10 @@ LANG_PAIRS = {
     "disclosure.html": "en/disclosure.html",
     "split-calculator.html": "en/split-calculator.html",
     "privacy.html": "en/privacy.html",
+    "guides.html": "en/guides.html",
+    "posts/amazon-ski-gear-israel-guide.html": "en/posts/amazon-ski-gear-israel-guide.html",
+    "posts/split-orders-under-75.html": "en/posts/split-orders-under-75.html",
+    "posts/camel-crown-ski-jacket.html": "en/posts/camel-crown-ski-jacket.html",
 }
 CAT_EN = {"מעיל": "Jackets", "מכנסיים": "Pants", "כפפות": "Gloves", "משקפי סקי": "Goggles",
           "קסדה": "Helmets", "שכבה תרמית": "Base layers", "אביזרים": "Accessories",
@@ -201,8 +205,8 @@ def product_card(pid, prefix="../", lang="he"):
 </div>"""
 
 
-def render_body(body, prefix=""):
-    body = re.sub(r"\[\[product:([a-z0-9-]+)\]\]", lambda m: product_card(m.group(1), prefix), body)
+def render_body(body, prefix="", lang="he"):
+    body = re.sub(r"\[\[product:([a-z0-9-]+)\]\]", lambda m: product_card(m.group(1), prefix, lang), body)
     body = re.sub(r"\{\{ICON:([a-z]+)\}\}", lambda m: icon(m.group(1), 40), body)
     body = re.sub(r"\{\{SCENE:([a-z]+):([a-z0-9]+):(\d+)\}\}",
                   lambda m: scene(m.group(1), int(m.group(3)), uid=m.group(2)), body)
@@ -280,6 +284,15 @@ def author_box(pre):
 </aside>"""
 
 
+def author_box_en(pre):
+    mail = (f' · <a href="mailto:{html.escape(AUTHOR_EMAIL)}">{html.escape(AUTHOR_EMAIL)}</a>'
+            if AUTHOR_EMAIL else "")
+    return f"""<aside class="author-box">
+  <p class="author-name">Written by Natan Akselrud</p>
+  <p>A skier with several seasons of experience in New Hampshire (USA), Gudauri (Georgia) and Borovets (Bulgaria). I write the skiongear guides so Israelis can gear up for skiing from Amazon without paying unnecessary VAT. <a href="{pre}en/about.html">More about me and the site</a>{mail}</p>
+</aside>"""
+
+
 def footer(pre, lang="he"):
     if lang == "en":
         return f"""<footer class="wrapper style1 align-center site-foot">
@@ -290,7 +303,7 @@ def footer(pre, lang="he"):
     <p>{DISCLOSURE_SHORT_EN}</p>
     <p>{AMAZON_STATEMENT}</p>
     <p class="small">Prices, shipping and the VAT-exemption cap change. Always check your cart before paying. This site does not give tax or customs advice.</p>
-    <p><a href="{pre}guides.html">Guides (Hebrew)</a> · <a href="{pre}en/split-calculator.html">Order calculator</a> · <a href="{pre}en/disclosure.html">Disclosure</a> · <a href="{pre}en/privacy.html">Privacy</a> · <a href="{pre}en/about.html">About</a>{f' · <a href="mailto:{html.escape(AUTHOR_EMAIL)}">{html.escape(AUTHOR_EMAIL)}</a>' if AUTHOR_EMAIL else ""}</p>
+    <p><a href="{pre}en/guides.html">Guides</a> · <a href="{pre}en/split-calculator.html">Order calculator</a> · <a href="{pre}en/disclosure.html">Disclosure</a> · <a href="{pre}en/privacy.html">Privacy</a> · <a href="{pre}en/about.html">About</a>{f' · <a href="mailto:{html.escape(AUTHOR_EMAIL)}">{html.escape(AUTHOR_EMAIL)}</a>' if AUTHOR_EMAIL else ""}</p>
     <p class="small">&copy; {CONFIG['year']} {html.escape(SITE_NAME)} · Design: <a href="https://html5up.net" target="_blank" rel="noopener">HTML5 UP</a> (<a href="https://html5up.net/license" target="_blank" rel="noopener">CC BY 3.0</a>)</p>
   </div>
 </footer>"""
@@ -671,6 +684,84 @@ def main():
         encoding="utf-8",
     )
 
+    # English guides: the top 3 translated so far; the rest stay Hebrew.
+    en_posts = sorted(
+        (parse(p) for p in (CONTENT / "en" / "posts").glob("*.html")),
+        key=lambda m: m["order"],
+    )
+    (OUT / "en" / "posts").mkdir(parents=True, exist_ok=True)
+    for i, post in enumerate(en_posts):
+        nxt = en_posts[(i + 1) % len(en_posts)]
+        body = render_body(post["body"], "../../", "en")
+        src, alt = art_src(post["slug"])
+        if post["slug"] == "amazon-ski-gear-israel-guide":
+            alt = "Skier in a red jacket coming down a snowy slope"
+        sections = f"""
+<section class="banner style1 orient-left content-align-left image-position-center onload-image-fade-in onload-content-fade-left post-head">
+  <div class="content">
+    <p class="crumbs"><a href="../index.html">Home</a> / <a href="../guides.html">Guides</a> / {html.escape(post['tag'])}</p>
+    <h1>{html.escape(post['title'])}</h1>
+    <p class="major">{html.escape(post['description'])}</p>
+    <p class="meta">{icon(POST_ART[post['slug']][0], 22, 'meta-ico')} Updated: {post['updated']} · {read_minutes(body)} min read</p>
+  </div>
+  <div class="image"><img src="../../{src}" alt="{html.escape(alt)}"></div>
+</section>
+<section class="wrapper style1 post-wrap">
+  <div class="inner post-body">
+  {body}
+  {author_box_en("../../")}
+  </div>
+</section>
+<section class="wrapper style1 align-center color1 invert onscroll-fade-in">
+  <div class="inner">
+    <h2>Deals go up on Instagram first</h2>
+    <p>Short videos, comparisons and new coupons 2-3 times a week. Looking for something specific? Send us a message there.</p>
+    <ul class="actions special">
+      <li><a class="button primary" href="{IG}" target="_blank" rel="noopener">Follow {IG_HANDLE}</a></li>
+      <li><a class="button" href="{nxt['slug']}.html">Next guide: {html.escape(nxt['tag'])}</a></li>
+    </ul>
+  </div>
+</section>"""
+        ld = json.dumps({
+            "@context": "https://schema.org", "@type": "Article",
+            "headline": post["title"], "description": post["description"],
+            "inLanguage": "en", "dateModified": iso_date(post),
+            "author": {"@type": "Person", "name": "Natan Akselrud", "url": f"{BASE_URL}/en/about.html",
+                       "sameAs": [IG]},
+            "publisher": {"@type": "Organization", "name": SITE_NAME},
+            "mainEntityOfPage": f"{BASE_URL}/en/posts/{post['slug']}.html",
+        }, ensure_ascii=False)
+        extra = (f'<meta property="og:type" content="article">\n'
+                 f'<script type="application/ld+json">{ld}</script>')
+        (OUT / "en" / "posts" / f"{post['slug']}.html").write_text(
+            page(f"{post['title']} | {SITE_NAME}", post["description"], sections,
+                 f"en/posts/{post['slug']}.html", extra, lang="en"),
+            encoding="utf-8",
+        )
+    en_guide_items = "\n".join(
+        f'<li><a href="posts/{p["slug"]}.html">{html.escape(p["title"])}</a>'
+        f'<span>{html.escape(p["description"])}</span></li>' for p in en_posts)
+    en_guides_sections = f"""
+<section class="wrapper style1 tool-head">
+  <div class="inner">
+    <p class="crumbs"><a href="index.html">Home</a> / Guides</p>
+    <h1>Guides</h1>
+    <p class="major">{len(en_posts)} guides in English so far, on ski gear from Amazon: what to buy, what is worth the money, and how to order under the VAT-exemption cap. The remaining guides are in Hebrew for now — <a href="../guides.html">see all guides in Hebrew</a>.</p>
+  </div>
+</section>
+<section class="wrapper style1 tool-wrap">
+  <div class="inner">
+    <ul class="guides-list">
+{en_guide_items}
+    </ul>
+  </div>
+</section>"""
+    (OUT / "en" / "guides.html").write_text(
+        page(f"Guides | {SITE_NAME}", "Ski gear guides in English: what to buy from Amazon, what to rent, and how to order under the VAT-exemption cap.",
+             en_guides_sections, "en/guides.html", lang="en"),
+        encoding="utf-8",
+    )
+
     # All products
     (OUT / "products.html").write_text(
         page(f"כל המוצרים: ציוד סקי מאמזון בהזמנה בלי מע\"מ | {SITE_NAME}",
@@ -696,8 +787,9 @@ def main():
     )
 
     urls = [("index.html", "2026-12-22"), ("guides.html", "2026-12-22"), ("about.html", "2026-12-21"), ("disclosure.html", "2026-12-18"), ("privacy.html", "2026-12-18"), ("products.html", "2026-12-22"), ("split-calculator.html", "2026-12-22"),
-            ("en/index.html", "2026-12-22"), ("en/products.html", "2026-12-22"), ("en/about.html", "2026-12-22"), ("en/disclosure.html", "2026-12-22"), ("en/split-calculator.html", "2026-12-22"), ("en/privacy.html", "2026-12-22")] + \
-           [(f"posts/{p['slug']}.html", iso_date(p)) for p in posts]
+            ("en/index.html", "2026-12-22"), ("en/products.html", "2026-12-22"), ("en/about.html", "2026-12-22"), ("en/disclosure.html", "2026-12-22"), ("en/split-calculator.html", "2026-12-22"), ("en/privacy.html", "2026-12-22"), ("en/guides.html", "2026-12-23")] + \
+           [(f"posts/{p['slug']}.html", iso_date(p)) for p in posts] + \
+           [(f"en/posts/{p['slug']}.html", iso_date(p)) for p in en_posts]
     if BASE_URL:
         sm = "\n".join(
             f"  <url><loc>{BASE_URL}/{u}</loc>" + (f"<lastmod>{d}</lastmod>" if d else "") + "</url>"
@@ -711,7 +803,7 @@ def main():
     if CONFIG.get("custom_domain"):
         (OUT / "CNAME").write_text(CONFIG["custom_domain"] + "\n", encoding="utf-8")
 
-    print(f"Built {len(posts)} posts + 4 pages + 6 English pages into {OUT}")
+    print(f"Built {len(posts)} posts + 4 pages + 7 English pages + {len(en_posts)} English guides into {OUT}")
     if MISSING:
         print("Still using placeholder search links (paste links into products.json):")
         for pid in sorted(MISSING):

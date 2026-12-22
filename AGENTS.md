@@ -98,7 +98,7 @@ Don't add gloves, layers, boots or accessories back.
 
 ## Current work
 
-- Claude: packages-only simplification (branch packages-only, PR pending Natan's merge)
+- Bermi: English top-3 guides (branch english-guides-top3) — beginner, split-orders and jacket guides translated (under-$75 guide was removed in PR #21), EN guides index, hreflang, sitemap. Owner granted full-auto operation except spending money on 2026-12-23, so this PR merges on green checks.
 
 ## Known to-dos
 
@@ -158,3 +158,4 @@ Don't add gloves, layers, boots or accessories back.
 - 2026-12-22 — Packages repriced from prices Natan checked on Amazon; Odoland
   goggles replace OutdoorMaster PRO in the packages so all three adult packages
   land in $50-$75. (Claude)
+- 2026-12-23 — English guides slice: beginner, split-orders and CAMEL CROWN jacket guides translated to /en/posts/, new /en/guides.html index (remaining guides honestly labeled Hebrew), EN footer Guides link now English, hreflang pairs + sitemap updated. (Bermi, full-auto grant)
