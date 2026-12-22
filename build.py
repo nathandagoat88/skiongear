@@ -35,6 +35,20 @@ DISCLOSURE_SHORT = (
     "בלי שום תוספת למחיר שלכם."
 )
 AMAZON_STATEMENT = "As an Amazon Associate I earn from qualifying purchases."
+DISCLOSURE_SHORT_EN = (
+    "Amazon links on this site are affiliate links: if you buy through them, "
+    "I earn a small commission at no extra cost to you."
+)
+# Pages that exist in both languages: Hebrew path -> English path.
+LANG_PAIRS = {
+    "index.html": "en/index.html",
+    "products.html": "en/products.html",
+    "about.html": "en/about.html",
+    "disclosure.html": "en/disclosure.html",
+}
+CAT_EN = {"מעיל": "Jackets", "מכנסיים": "Pants", "כפפות": "Gloves", "משקפי סקי": "Goggles",
+          "קסדה": "Helmets", "שכבה תרמית": "Base layers", "אביזרים": "Accessories",
+          "נעלי סקי": "Ski boots", "ילדים": "Kids"}
 
 
 def parse(path):
@@ -103,19 +117,43 @@ CAT_ICON = {"מעיל": "jacket", "מכנסיים": "pants", "כפפות": "glov
             "קסדה": "helmet", "שכבה תרמית": "layers", "אביזרים": "socks", "נעלי סקי": "skis", "ילדים": "jacket"}
 
 
-def product_card(pid, prefix="../"):
+def product_card(pid, prefix="../", lang="he"):
     p = PRODUCTS[pid]
     href, real = amazon_href(pid)
     if not real:
         MISSING.add(pid)
-    checked = CONFIG.get("prices_checked", "")
-    checked_line = f' <span class="product-checked">(נבדק ב-{html.escape(checked)})</span>' if checked and not p.get("unchecked") else ""
+    if lang == "en":
+        checked = CONFIG.get("prices_checked_en", "")
+        checked_line = f' <span class="product-checked">(checked {html.escape(checked)})</span>' if checked and not p.get("unchecked") else ""
+    else:
+        checked = CONFIG.get("prices_checked", "")
+        checked_line = f' <span class="product-checked">(נבדק ב-{html.escape(checked)})</span>' if checked and not p.get("unchecked") else ""
     if p.get("image"):
         thumb = (f'<div class="product-thumb has-img">'
-                 f'<img src="{prefix}{html.escape(p["image"])}" alt="{html.escape(p["name"])}" '
+                 f'<img src="{prefix}{html.escape(p["image"])}" alt="{html.escape(p.get("name_en", p["name"]) if lang == "en" else p["name"])}" '
                  f'loading="lazy" width="800" height="800"></div>')
     else:
         thumb = f'<div class="product-thumb">{icon(p.get("icon", CAT_ICON.get(p["category"], "snowflake")), 40)}</div>'
+    if lang == "en":
+        cat = CAT_EN.get(p["category"], p["category"])
+        rng = p.get("range_en", p["range"])
+        name = p.get("name_en", p["name"])
+        note = p.get("note_en", p["note"])
+        return f"""
+<div class="product" id="p-{pid}">
+  {thumb}
+  <div class="product-main">
+  <div class="product-top">
+    <span class="product-cat">{html.escape(cat)}</span>
+    <span class="product-range">Price range: {html.escape(rng)}{checked_line}</span>
+  </div>
+  <h3 class="product-name">{html.escape(name)}</h3>
+  <p class="product-note">{note}</p>
+  <a class="btn" href="{html.escape(href)}" target="_blank" rel="sponsored nofollow noopener"
+     data-product="{pid}">See the current price on Amazon \u2192</a>
+  <p class="product-small">Prices and availability change. On the product page, check that it says "No Import Charges" and that the order total stays under $75.</p>
+  </div>
+</div>"""
     return f"""
 <div class="product" id="p-{pid}">
   {thumb}
@@ -154,7 +192,34 @@ def art_src(slug):
     return scene_file(slug), ""
 
 
-def header(pre):
+def lang_switch(pre, lang, alt_path):
+    """HE | EN switch. alt_path is the counterpart page path (site-relative)
+    or None, in which case the other language links to its home page."""
+    if lang == "en":
+        he_href = pre + (alt_path or "index.html")
+        en_href = "#"
+        return (f'<span class="lang-switch"><a href="{he_href}" hreflang="he" lang="he">HE</a>'
+                f'<span aria-hidden="true">|</span>'
+                f'<a href="{en_href}" hreflang="en" lang="en" aria-current="true" class="is-current">EN</a></span>')
+    en_href = pre + (alt_path or "en/index.html")
+    return (f'<span class="lang-switch"><a href="#" hreflang="he" lang="he" aria-current="true" class="is-current">HE</a>'
+            f'<span aria-hidden="true">|</span>'
+            f'<a href="{en_href}" hreflang="en" lang="en">EN</a></span>')
+
+
+def header(pre, lang="he", alt_path=None):
+    if lang == "en":
+        return f"""<header id="topbar">
+  <a class="logo" href="{pre}en/index.html">{icon('snowflake', 24, 'logo-ico')}<span>{html.escape(SITE_NAME)}</span></a>
+  <nav>
+    <a href="{pre}index.html#guides">Guides</a>
+    <a href="{pre}en/products.html">Products</a>
+    <a href="{pre}split-calculator.html">Order splitter</a>
+    <a class="ig-pill" href="{IG}" target="_blank" rel="noopener">{icon('instagram', 16, 'ig-ico')}<span>Instagram</span></a>
+    {lang_switch(pre, lang, alt_path)}
+  </nav>
+</header>
+<div class="disclosure-bar">{DISCLOSURE_SHORT_EN} <a href="{pre}en/disclosure.html">Details</a></div>"""
     return f"""<header id="topbar">
   <a class="logo" href="{pre}index.html">{icon('snowflake', 24, 'logo-ico')}<span>{html.escape(SITE_NAME)}</span></a>
   <nav>
@@ -162,6 +227,7 @@ def header(pre):
     <a href="{pre}products.html">המוצרים</a>
     <a href="{pre}split-calculator.html">מחשבון פיצול</a>
     <a class="ig-pill" href="{IG}" target="_blank" rel="noopener">{icon('instagram', 16, 'ig-ico')}<span>אינסטגרם</span></a>
+    {lang_switch(pre, lang, alt_path)}
   </nav>
 </header>
 <div class="disclosure-bar">{DISCLOSURE_SHORT} <a href="{pre}disclosure.html">פרטים</a></div>"""
@@ -176,7 +242,20 @@ def author_box(pre):
 </aside>"""
 
 
-def footer(pre):
+def footer(pre, lang="he"):
+    if lang == "en":
+        return f"""<footer class="wrapper style1 align-center site-foot">
+  <div class="inner">
+    <ul class="icons">
+      <li><a href="{IG}" class="icon brands style2 fa-instagram" target="_blank" rel="noopener"><span class="label">Instagram</span></a></li>
+    </ul>
+    <p>{DISCLOSURE_SHORT_EN}</p>
+    <p>{AMAZON_STATEMENT}</p>
+    <p class="small">Prices, shipping and the VAT-exemption cap change. Always check your cart before paying. This site does not give tax or customs advice.</p>
+    <p><a href="{pre}en/disclosure.html">Disclosure</a> · <a href="{pre}privacy.html">Privacy (Hebrew)</a> · <a href="{pre}en/about.html">About</a>{f' · <a href="mailto:{html.escape(AUTHOR_EMAIL)}">{html.escape(AUTHOR_EMAIL)}</a>' if AUTHOR_EMAIL else ""}</p>
+    <p class="small">&copy; {CONFIG['year']} {html.escape(SITE_NAME)} · Design: <a href="https://html5up.net" target="_blank" rel="noopener">HTML5 UP</a> (<a href="https://html5up.net/license" target="_blank" rel="noopener">CC BY 3.0</a>)</p>
+  </div>
+</footer>"""
     tg_line = (f'<p>מעדיפים טלגרם? יש גם <a href="{TG}" target="_blank" rel="noopener">רשימת דילים בטלגרם</a>.</p>' if TG else "")
     return f"""<footer class="wrapper style1 align-center site-foot">
   <div class="inner">
@@ -211,17 +290,33 @@ def read_minutes(body):
     return max(2, round(words / 180))
 
 
-def page(title, description, sections, path, extra_head="", scripts=()):
-    pre = "../" if path.startswith("posts/") else ""
+def page(title, description, sections, path, extra_head="", scripts=(), lang="he"):
+    pre = "../" * path.count("/")
     canonical = f"{BASE_URL}/{path}" if BASE_URL else ""
     canon_tag = f'<link rel="canonical" href="{canonical}">' if canonical else ""
+    # Counterpart in the other language, when one exists.
+    if lang == "en":
+        alt_path = next((he for he, en in LANG_PAIRS.items() if en == path), None)
+        he_path, en_path = alt_path, path
+    else:
+        alt_path = LANG_PAIRS.get(path)
+        he_path, en_path = path, alt_path
+    hreflang_tags = ""
+    if BASE_URL and he_path and en_path:
+        hreflang_tags = (
+            f'<link rel="alternate" hreflang="he" href="{BASE_URL}/{he_path}">\n'
+            f'<link rel="alternate" hreflang="en" href="{BASE_URL}/{en_path}">\n'
+            f'<link rel="alternate" hreflang="x-default" href="{BASE_URL}/{he_path}">'
+        )
+    direction = "ltr" if lang == "en" else "rtl"
+    og_locale = "en_US" if lang == "en" else "he_IL"
     return f"""<!DOCTYPE HTML>
 <!--
 	Design based on Story by HTML5 UP
 	html5up.net | @ajlkn
 	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
 -->
-<html lang="he" dir="rtl">
+<html lang="{lang}" dir="{direction}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -229,11 +324,12 @@ def page(title, description, sections, path, extra_head="", scripts=()):
 <meta name="description" content="{html.escape(description)}">
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(description)}">
-<meta property="og:locale" content="he_IL">
+<meta property="og:locale" content="{og_locale}">
 <meta property="og:image" content="{BASE_URL}/assets/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 {extra_head}
 {canon_tag}
+{hreflang_tags}
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄</text></svg>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -243,9 +339,9 @@ def page(title, description, sections, path, extra_head="", scripts=()):
 </head>
 <body class="is-preload">
 <div id="wrapper" class="divided">
-{header(pre)}
+{header(pre, lang, alt_path)}
 {sections}
-{footer(pre)}
+{footer(pre, lang)}
 </div>
 <script src="{pre}assets/js/jquery.min.js"></script>
 <script src="{pre}assets/js/jquery.scrollex.min.js"></script>
@@ -261,6 +357,7 @@ def page(title, description, sections, path, extra_head="", scripts=()):
 
 
 PRICE_BANDS = [("small", "פריטים קטנים להשלמה"), ("medium", "פריטים בינוניים"), ("large", "פריטים גדולים"), ("vat", "מעל התקרה (עם מע\"מ)")]
+PRICE_BANDS_EN = [("small", "Small top-up items"), ("medium", "Medium items"), ("large", "Large items"), ("vat", "Over the cap (VAT applies)")]
 
 
 def price_band(p):
@@ -278,7 +375,7 @@ def price_band(p):
     return "large"
 
 
-def products_page(posts):
+def products_page(posts, lang="he"):
     used = {}
     for post in posts:
         for pid in re.findall(r"\[\[product:([a-z0-9-]+)\]\]", post["body"]):
@@ -287,6 +384,8 @@ def products_page(posts):
                 used[pid].append((post["slug"], post["tag"], post["title"]))
     cat_order = list(CAT_ICON)
     pids = sorted(PRODUCTS, key=lambda k: (cat_order.index(PRODUCTS[k]["category"]) if PRODUCTS[k]["category"] in cat_order else 99))
+    def cat_label(c):
+        return CAT_EN.get(c, c) if lang == "en" else c
     cats = []
     for k in pids:
         if PRODUCTS[k]["category"] not in cats:
@@ -294,16 +393,39 @@ def products_page(posts):
     items = []
     for pid in pids:
         p = PRODUCTS[pid]
-        guides = used.get(pid, [])
+        guides = used.get(pid, []) if lang == "he" else []
         g_html = ""
         if guides:
             links = " · ".join(f'<a href="posts/{slug}.html">{html.escape(title)}</a>' for slug, _, title in guides[:3])
             g_html = f'<p class="prod-guides">במדריך: {links}</p>'
-        card = product_card(pid, "")
+        card = product_card(pid, "../" if lang == "en" else "", lang)
         card = card.replace('<p class="product-small">', g_html + '<p class="product-small">', 1) if g_html else card
-        items.append(f'<div class="prod-item" data-cat="{html.escape(p["category"])}" data-band="{price_band(p)}">{card}</div>')
-    cat_chips = "".join(f'<button type="button" class="chip" data-cat="{html.escape(c)}">{html.escape(c)}</button>' for c in cats)
-    band_chips = "".join(f'<button type="button" class="chip" data-band="{b}">{label}</button>' for b, label in PRICE_BANDS)
+        items.append(f'<div class="prod-item" data-cat="{html.escape(cat_label(p["category"]))}" data-band="{price_band(p)}">{card}</div>')
+    cat_chips = "".join(f'<button type="button" class="chip" data-cat="{html.escape(cat_label(c))}">{html.escape(cat_label(c))}</button>' for c in cats)
+    bands = PRICE_BANDS_EN if lang == "en" else PRICE_BANDS
+    band_chips = "".join(f'<button type="button" class="chip" data-band="{b}">{label}</button>' for b, label in bands)
+    if lang == "en":
+        return f"""
+<section class="wrapper style1 tool-head">
+  <div class="inner">
+    <p class="crumbs"><a href="index.html">Home</a> / Products</p>
+    <h1>All products</h1>
+    <p class="major">All the gear we recommend in the guides, in one place. Filter by item type, or by how much room it takes in an order between $49 and $75. Small items are perfect top-ups when you are a few dollars short of free shipping.</p>
+    <p class="prod-count">{len(pids)} products · price ranges in shekels, before shipping. <a href="../split-calculator.html">Got a cart ready? Split it into orders with the calculator (in Hebrew for now) \u2192</a></p>
+  </div>
+</section>
+<section class="wrapper style1 tool-wrap">
+  <div class="inner">
+    <div class="prod-filters" id="small">
+      <div class="filter-chips" role="group" aria-label="Filter by type"><span class="fl">Type:</span><button type="button" class="chip is-active" data-cat="all">All</button>{cat_chips}</div>
+      <div class="filter-chips" role="group" aria-label="Filter by order size"><span class="fl">In the order:</span><button type="button" class="chip is-active" data-band="all">All</button>{band_chips}</div>
+    </div>
+    <p class="prod-empty" hidden>No products match both filters. Try choosing "All" in one of them.</p>
+    <div class="prod-grid">
+{chr(10).join(items)}
+    </div>
+  </div>
+</section>"""
     return f"""
 <section class="wrapper style1 tool-head">
   <div class="inner">
@@ -433,6 +555,30 @@ def main():
         encoding="utf-8",
     )
 
+    # English version (slice 1: home, products, about, disclosure).
+    # Audience: English-speaking Israelis, so the under-$75 VAT hook stays.
+    (OUT / "en").mkdir(parents=True, exist_ok=True)
+    en_home = render_body((CONTENT / "en" / "home.html").read_text(encoding="utf-8"))
+    (OUT / "en" / "index.html").write_text(
+        page(f"{SITE_NAME} | Ski gear from Amazon to Israel, under $75 an order",
+             "Ski gear guides for Israelis ordering from Amazon: jackets, pants, gloves, goggles and helmets at sane prices, in orders that stay under the $75 VAT-exemption cap.",
+             en_home, "en/index.html", lang="en"),
+        encoding="utf-8",
+    )
+    for name, title in [("about", "About"), ("disclosure", "Disclosure")]:
+        body = render_body((CONTENT / "en" / f"{name}.html").read_text(encoding="utf-8"))
+        sections = f'<section class="wrapper style1 post-wrap simple-page"><div class="inner post-body">{body}</div></section>'
+        (OUT / "en" / f"{name}.html").write_text(
+            page(f"{title} | {SITE_NAME}", f"{title} - {SITE_NAME}", sections, f"en/{name}.html", lang="en"),
+            encoding="utf-8",
+        )
+    (OUT / "en" / "products.html").write_text(
+        page(f"All products: ski gear from Amazon in VAT-free orders | {SITE_NAME}",
+             "All the ski gear we recommend in one place: jackets, pants, gloves, goggles, helmets and base layers, filterable by category and by item size in the order.",
+             products_page(posts, lang="en"), "en/products.html", scripts=("products.js",), lang="en"),
+        encoding="utf-8",
+    )
+
     # All products
     (OUT / "products.html").write_text(
         page(f"כל המוצרים: ציוד סקי מאמזון בהזמנה בלי מע\"מ | {SITE_NAME}",
@@ -457,7 +603,8 @@ def main():
         encoding="utf-8",
     )
 
-    urls = [("index.html", "2026-12-21"), ("about.html", "2026-12-21"), ("disclosure.html", "2026-12-18"), ("privacy.html", "2026-12-18"), ("products.html", "2026-12-21"), ("split-calculator.html", "2026-12-21")] + \
+    urls = [("index.html", "2026-12-21"), ("about.html", "2026-12-21"), ("disclosure.html", "2026-12-18"), ("privacy.html", "2026-12-18"), ("products.html", "2026-12-21"), ("split-calculator.html", "2026-12-21"),
+            ("en/index.html", "2026-12-22"), ("en/products.html", "2026-12-22"), ("en/about.html", "2026-12-22"), ("en/disclosure.html", "2026-12-22")] + \
            [(f"posts/{p['slug']}.html", iso_date(p)) for p in posts]
     if BASE_URL:
         sm = "\n".join(
@@ -472,7 +619,7 @@ def main():
     if CONFIG.get("custom_domain"):
         (OUT / "CNAME").write_text(CONFIG["custom_domain"] + "\n", encoding="utf-8")
 
-    print(f"Built {len(posts)} posts + 4 pages into {OUT}")
+    print(f"Built {len(posts)} posts + 4 pages + 4 English pages into {OUT}")
     if MISSING:
         print("Still using placeholder search links (paste links into products.json):")
         for pid in sorted(MISSING):
