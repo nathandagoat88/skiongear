@@ -405,9 +405,9 @@ def page(title, description, sections, path, extra_head="", scripts=(), lang="he
 CHECKED = {"checked": "22 בדצמבר 2026", "checked_en": "22 December 2026"}
 KITS = [
     {"name_he": "מעיל + משקפי סקי", "name_en": "Jacket + goggles",
-     "items": ["camel-crown-jacket", "lamicall-goggles"], "usd": (55, 65), **CHECKED},
+     "items": ["camel-crown-jacket", "odoland-goggles"], "usd": (55, 65), **CHECKED},
     {"name_he": "מכנסיים + משקפי סקי", "name_en": "Pants + goggles",
-     "items": ["outdoor-ventures-pants", "lamicall-goggles"], "usd": (65, 75), **CHECKED},
+     "items": ["outdoor-ventures-pants", "odoland-goggles"], "usd": (65, 75), **CHECKED},
     {"name_he": "קסדה + משקפי סקי (סט אחד)", "name_en": "Helmet + goggles (one set)",
      "items": ["odoland-helmet"], "usd": (50, 60), **CHECKED},
     {"name_he": "ילדים: מכנסיים + משקפי סקי", "name_en": "Kids: pants + goggles",

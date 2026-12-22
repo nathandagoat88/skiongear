@@ -105,9 +105,9 @@ Don't add gloves, layers, boots or accessories back.
 - 3 products use Amazon search links and estimated ranges (`"unchecked": true`):
   `arctix-kids-pants`, `kids-ski-goggles`, `kids-ski-helmet`. They need direct
   links and checked ranges.
-- Pants + goggles sits near $70 (checked 22 Dec), so recheck it first when
+- Pants + goggles sits near $68 (checked 22 Dec), so recheck it first when
   prices move. Package totals are the `usd` ranges in `KITS`.
-- Lamicall goggles: confirm UV400, OTG and helmet fit on the product page, then
+- Odoland goggles (`odoland-goggles`): confirm UV400, OTG and helmet fit on the product page, then
   add the confirmed details to its note.
 
 ## Changelog
@@ -155,6 +155,6 @@ Don't add gloves, layers, boots or accessories back.
   direct Amazon buttons, single-items page without filters, site cart removed,
   calculator and guides moved to the footer, 5 guides about removed products
   now redirect home. (Claude)
-- 2026-12-22 — Packages repriced from prices Natan checked on Amazon; Lamicall
+- 2026-12-22 — Packages repriced from prices Natan checked on Amazon; Odoland
   goggles replace OutdoorMaster PRO in the packages so all three adult packages
   land in $50-$75. (Claude)

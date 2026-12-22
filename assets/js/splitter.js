@@ -348,7 +348,7 @@
   // Products from skiongear.com with direct ASINs. When a pasted cart item name
   // matches a catalog product, its order gets an "add to Amazon cart" button.
   var CATALOG = [
-    { asin: 'B0FR4HG95K', tokens: ['lamicall', 'goggle'] },
+    { asin: 'B07RZRKYQN', tokens: ['odoland', 'spherical'] },
     { asin: 'B07TVMNQ9Z', tokens: ['outdoormaster', 'goggle'] },
     { asin: 'B0CLGH1XVC', tokens: ['kelvin'] },
     { asin: 'B08CHDKLC4', tokens: ['odoland'] },
