@@ -73,8 +73,9 @@ Guides exist to help visitors choose and buy the right gear.
 - `content/posts/*.html` — guides (metadata header incl. `order:`; the build
   sorts by it). `[[product:id]]` inserts a product card.
 - `content/home.html`, `about.html`, `disclosure.html`, `privacy.html`
-- `content/en/` — English pages (home, about, disclosure; products page is
-  generated). Audience: English-speaking Israelis (owner decision 2026-12-22),
+- `content/en/` — English pages (home, about, disclosure, privacy,
+  split-calculator; products page is generated). `splitter.js` localizes
+  itself from `<html lang>`. Audience: English-speaking Israelis (owner decision 2026-12-22),
   so the under-$75 VAT hook stays. `LANG_PAIRS` in build.py maps HE<->EN
   pages for the HE|EN switch and hreflang tags; unpaired pages switch to the
   other language's home. Products carry `name_en`/`range_en`/`note_en`.
@@ -92,7 +93,7 @@ Guides exist to help visitors choose and buy the right gear.
 
 ## Current work
 
-- Bermi: simplification pass (3-door homepage, kits-first products, calmer calculator, sticky mobile bar)
+- Bermi: English calculator + privacy page, EN links repointed (branch english-calculator, PR pending Natan's merge)
 
 ## Known to-dos
 
@@ -139,3 +140,8 @@ Guides exist to help visitors choose and buy the right gear.
 - 2026-12-22 — Order splitter: per-order "add to Amazon cart" buttons (ASIN cart links with the associate tag, from pasted product links or catalog name matching), shareable split links (#c= state), and phone/app paste instructions. (Bermi)
 - 2026-12-22 — English version slice 1: bilingual build (lang/dir template, HE|EN switch in header, hreflang pairs), /en/ home, products (25 products, English names/notes), about and disclosure for English-speaking Israelis; calculator and guides stay Hebrew until slice 2. (Bermi)
 - 2026-12-22 — Simplification pass: 3-door homepage (HE+EN, guide grid moved to new guides.html index, top-3 guides on home), ready kits first on products pages (beginner kit add-to-cart button; kids + add-ons kits open the splitter with example prices), calculator preloads the example and hides manual rows behind a toggle, nav shrunk to Calculator/Products/Guides, sticky mobile bottom bar. (Bermi)
+- 2026-12-22 — English calculator + privacy page; every EN link that landed
+  in Hebrew (nav, sticky bar, home door, products, kits) now stays in
+  English; EN nav labels Guides as Hebrew. Also first local `build.py` run
+  after PRs #15–#16: hand-mirrored docs/ had drifted (missing "how it works"
+  items, kit icons, sitemap order) — rebuilt docs/ from build.py. (Bermi)

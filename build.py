@@ -46,6 +46,8 @@ LANG_PAIRS = {
     "products.html": "en/products.html",
     "about.html": "en/about.html",
     "disclosure.html": "en/disclosure.html",
+    "split-calculator.html": "en/split-calculator.html",
+    "privacy.html": "en/privacy.html",
 }
 CAT_EN = {"מעיל": "Jackets", "מכנסיים": "Pants", "כפפות": "Gloves", "משקפי סקי": "Goggles",
           "קסדה": "Helmets", "שכבה תרמית": "Base layers", "אביזרים": "Accessories",
@@ -213,9 +215,9 @@ def header(pre, lang="he", alt_path=None):
         return f"""<header id="topbar">
   <a class="logo" href="{pre}en/index.html">{icon('snowflake', 24, 'logo-ico')}<span>{html.escape(SITE_NAME)}</span></a>
   <nav>
-    <a href="{pre}split-calculator.html">Calculator</a>
+    <a href="{pre}en/split-calculator.html">Calculator</a>
     <a href="{pre}en/products.html">Products</a>
-    <a href="{pre}guides.html">Guides</a>
+    <a href="{pre}guides.html">Guides (Hebrew)</a>
     {lang_switch(pre, lang, alt_path)}
   </nav>
 </header>
@@ -237,7 +239,7 @@ def sticky_bar(pre, lang="he"):
     """Thumb-friendly bottom bar on phones: the two things visitors do."""
     if lang == "en":
         return (f'<nav class="sticky-bar" aria-label="Quick actions">'
-                f'<a href="{pre}split-calculator.html">Calculator</a>'
+                f'<a href="{pre}en/split-calculator.html">Calculator</a>'
                 f'<a href="{pre}en/products.html">Products</a></nav>')
     return (f'<nav class="sticky-bar" aria-label="פעולות מהירות">'
             f'<a href="{pre}split-calculator.html">מחשבון</a>'
@@ -262,7 +264,7 @@ def footer(pre, lang="he"):
     <p>{DISCLOSURE_SHORT_EN}</p>
     <p>{AMAZON_STATEMENT}</p>
     <p class="small">Prices, shipping and the VAT-exemption cap change. Always check your cart before paying. This site does not give tax or customs advice.</p>
-    <p><a href="{pre}en/disclosure.html">Disclosure</a> · <a href="{pre}privacy.html">Privacy (Hebrew)</a> · <a href="{pre}en/about.html">About</a>{f' · <a href="mailto:{html.escape(AUTHOR_EMAIL)}">{html.escape(AUTHOR_EMAIL)}</a>' if AUTHOR_EMAIL else ""}</p>
+    <p><a href="{pre}en/disclosure.html">Disclosure</a> · <a href="{pre}en/privacy.html">Privacy</a> · <a href="{pre}en/about.html">About</a>{f' · <a href="mailto:{html.escape(AUTHOR_EMAIL)}">{html.escape(AUTHOR_EMAIL)}</a>' if AUTHOR_EMAIL else ""}</p>
     <p class="small">&copy; {CONFIG['year']} {html.escape(SITE_NAME)} · Design: <a href="https://html5up.net" target="_blank" rel="noopener">HTML5 UP</a> (<a href="https://html5up.net/license" target="_blank" rel="noopener">CC BY 3.0</a>)</p>
   </div>
 </footer>"""
@@ -425,7 +427,7 @@ def kit_card(kit, pre, lang):
         rows = [{"name": PRODUCTS[pid].get("name_en", PRODUCTS[pid]["name"]),
                  "price": f"{price:.2f}", "qty": "1", "asin": ""} for pid, price in kit["items"]]
         code = base64.urlsafe_b64encode(json.dumps(rows, ensure_ascii=False).encode()).decode().rstrip("=")
-        href = f"{pre}split-calculator.html#c={code}"
+        href = f"{pre}{'en/' if lang == 'en' else '' }split-calculator.html#c={code}"
         btn = "Open in the calculator" if lang == "en" else "פתחו במחשבון"
         rel = ""
     return f"""
@@ -514,7 +516,7 @@ def products_page(posts, lang="he"):
     <p class="crumbs"><a href="index.html">Home</a> / Products</p>
     <h1>All products</h1>
     <p class="major">All the gear we recommend in the guides, in one place. Filter by item type, or by how much room it takes in an order between $49 and $75. Small items are perfect top-ups when you are a few dollars short of free shipping.</p>
-    <p class="prod-count">{len(pids)} products · price ranges in shekels, before shipping. <a href="../split-calculator.html">Got a cart ready? Split it into orders with the calculator (in Hebrew for now) \u2192</a></p>
+    <p class="prod-count">{len(pids)} products · price ranges in shekels, before shipping. <a href="split-calculator.html">Got a cart ready? Split it into orders with the calculator \u2192</a></p>
   </div>
 </section>
 {kits_section("../", "en")}
@@ -685,7 +687,7 @@ def main():
         encoding="utf-8",
     )
 
-    # English version (slice 1: home, products, about, disclosure).
+    # English version (home, products, calculator, about, disclosure, privacy).
     # Audience: English-speaking Israelis, so the under-$75 VAT hook stays.
     (OUT / "en").mkdir(parents=True, exist_ok=True)
     en_home = render_body((CONTENT / "en" / "home.html").read_text(encoding="utf-8"))
@@ -695,13 +697,19 @@ def main():
              en_home, "en/index.html", lang="en"),
         encoding="utf-8",
     )
-    for name, title in [("about", "About"), ("disclosure", "Disclosure")]:
+    for name, title in [("about", "About"), ("disclosure", "Disclosure"), ("privacy", "Privacy")]:
         body = render_body((CONTENT / "en" / f"{name}.html").read_text(encoding="utf-8"))
         sections = f'<section class="wrapper style1 post-wrap simple-page"><div class="inner post-body">{body}</div></section>'
         (OUT / "en" / f"{name}.html").write_text(
             page(f"{title} | {SITE_NAME}", f"{title} - {SITE_NAME}", sections, f"en/{name}.html", lang="en"),
             encoding="utf-8",
         )
+    en_calc = parse(CONTENT / "en" / "split-calculator.html")
+    (OUT / "en" / "split-calculator.html").write_text(
+        page(f"{en_calc['title']} | {SITE_NAME}", en_calc["description"], render_body(en_calc["body"]),
+             "en/split-calculator.html", scripts=("splitter.js",), lang="en"),
+        encoding="utf-8",
+    )
     (OUT / "en" / "products.html").write_text(
         page(f"All products: ski gear from Amazon in VAT-free orders | {SITE_NAME}",
              "All the ski gear we recommend in one place: jackets, pants, gloves, goggles, helmets and base layers, filterable by category and by item size in the order.",
@@ -734,7 +742,7 @@ def main():
     )
 
     urls = [("index.html", "2026-12-22"), ("guides.html", "2026-12-22"), ("about.html", "2026-12-21"), ("disclosure.html", "2026-12-18"), ("privacy.html", "2026-12-18"), ("products.html", "2026-12-22"), ("split-calculator.html", "2026-12-22"),
-            ("en/index.html", "2026-12-22"), ("en/products.html", "2026-12-22"), ("en/about.html", "2026-12-22"), ("en/disclosure.html", "2026-12-22")] + \
+            ("en/index.html", "2026-12-22"), ("en/products.html", "2026-12-22"), ("en/about.html", "2026-12-22"), ("en/disclosure.html", "2026-12-22"), ("en/split-calculator.html", "2026-12-22"), ("en/privacy.html", "2026-12-22")] + \
            [(f"posts/{p['slug']}.html", iso_date(p)) for p in posts]
     if BASE_URL:
         sm = "\n".join(
@@ -749,7 +757,7 @@ def main():
     if CONFIG.get("custom_domain"):
         (OUT / "CNAME").write_text(CONFIG["custom_domain"] + "\n", encoding="utf-8")
 
-    print(f"Built {len(posts)} posts + 4 pages + 4 English pages into {OUT}")
+    print(f"Built {len(posts)} posts + 4 pages + 6 English pages into {OUT}")
     if MISSING:
         print("Still using placeholder search links (paste links into products.json):")
         for pid in sorted(MISSING):
