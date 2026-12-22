@@ -12,8 +12,8 @@
   var STORE_KEY = 'skiongear-splitter-v1';
   var EN = document.documentElement.lang === 'en';
   var T = EN ? {
-    example: ['Ski jacket', 'Ski pants', 'Gloves', 'Ski goggles', 'Balaclava', 'Merino socks (pair)'],
-    item: 'Item', itemPh: 'e.g. gloves', price: 'Price ($)', qty: 'Qty', del: 'Delete item',
+    example: ['Ski jacket', 'Ski pants', 'Ski goggles', 'Ski helmet'],
+    item: 'Item', itemPh: 'e.g. ski jacket', price: 'Price ($)', qty: 'Qty', del: 'Delete item',
     itemN: function (n) { return 'Item ' + n; },
     empty: 'Add the prices from your Amazon cart (in dollars) and we will split them into orders.',
     bad: function (n) { return '⚠️ ' + n + ' price(s) could not be read (marked in red). Type just a number, e.g. 24.99.'; },
@@ -25,7 +25,7 @@
     order: function (n) { return 'Order ' + n; },
     day: function (d) { return '· day ' + d; },
     overStatus: function (cap, vat) { return 'This item alone is over ' + cap + '. You will pay 18% VAT on the whole amount (about ' + vat + '). Amazon shows it as an "Import Fees Deposit" at checkout.'; },
-    lowStatus: function (need, lo, hi, cap) { return 'You are ' + need + ' short of free shipping. Add a small item costing ' + lo + '–' + hi + ' (<a href="products.html#small">small top-up items</a>), or pay for shipping. If you pay for shipping, keep products plus shipping together at or under ' + cap + '.'; },
+    lowStatus: function (need, lo, hi, cap) { return 'You are ' + need + ' short of free shipping. Add a small item costing ' + lo + '–' + hi + ', or pay for shipping. If you pay for shipping, keep products plus shipping together at or under ' + cap + '.'; },
     okStatus: function (room) { return 'In the window: free shipping (on items marked for it) and no VAT. Room left: ' + room + '.'; },
     cartBtn: 'Add this order to my Amazon cart',
     cartNote: 'The button adds the items in the default size and color — check them in your Amazon cart before paying.',
@@ -37,11 +37,10 @@
     pasteOk: function (n) { return 'Found ' + n + ' items in your cart. Check the prices and quantities — every row can be edited.'; },
     pasteLinks: function (n) { return 'Added ' + n + ' items from the links. Fill in the prices from your Amazon cart.'; },
     amazonProduct: function (n) { return 'Amazon product ' + n; },
-    copied: 'Link copied ✓', copyPrompt: 'Copy this link:',
-    fromCart: '🛒 These prices came from your site cart and are estimates (mid-range prices) — the final price is on Amazon. If Amazon shows a different price, update the row before ordering. Keep each order under $75 and leave 3 days between orders.'
+    copied: 'Link copied ✓', copyPrompt: 'Copy this link:'
   } : {
-    example: ['מעיל סקי', 'מכנסי סקי', 'כפפות', 'משקפי סקי', 'בלקלבה', 'גרבי מרינו (זוג)'],
-    item: 'פריט', itemPh: 'למשל: כפפות', price: 'מחיר ($)', qty: 'כמות', del: 'מחיקת הפריט',
+    example: ['מעיל סקי', 'מכנסי סקי', 'משקפי סקי', 'קסדת סקי'],
+    item: 'פריט', itemPh: 'למשל: מעיל סקי', price: 'מחיר ($)', qty: 'כמות', del: 'מחיקת הפריט',
     itemN: function (n) { return 'פריט ' + n; },
     empty: 'הוסיפו את המחירים מסל הקניות באמזון (בדולרים), ונחלק אותם להזמנות.',
     bad: function (n) { return '⚠️ יש ' + n + ' מחירים שלא הצלחנו לקרוא (סומנו באדום). כתבו מספר בלבד, למשל 24.99.'; },
@@ -53,7 +52,7 @@
     order: function (n) { return 'הזמנה ' + n; },
     day: function (d) { return '· יום ' + d; },
     overStatus: function (cap, vat) { return 'הפריט לבד עובר את ' + cap + '. ישולם 18% מע"מ על כל הסכום (בערך ' + vat + '). אמזון תציג את זה כ-"Import Fees Deposit" בקופה.'; },
-    lowStatus: function (need, lo, hi, cap) { return 'חסרים ' + need + ' למשלוח חינם. אפשר להוסיף פריט קטן שעולה ' + lo + '–' + hi + ' (<a href="products.html#small">פריטים קטנים להשלמה</a>), או לשלם משלוח. אם משלמים משלוח, כדאי שגם המוצרים יחד עם דמי המשלוח לא יעברו ' + cap + '.'; },
+    lowStatus: function (need, lo, hi, cap) { return 'חסרים ' + need + ' למשלוח חינם. אפשר להוסיף פריט קטן שעולה ' + lo + '–' + hi + ', או לשלם משלוח. אם משלמים משלוח, כדאי שגם המוצרים יחד עם דמי המשלוח לא יעברו ' + cap + '.'; },
     okStatus: function (room) { return 'בתוך החלון: משלוח חינם (על מוצרים שמסומנים לכך) ובלי מע"מ. נשאר מקום ל-' + room + '.'; },
     cartBtn: 'הוסיפו את ההזמנה לסל באמזון',
     cartNote: 'הכפתור מוסיף את הפריטים במידה ובצבע ברירת המחדל — בדקו בסל באמזון לפני התשלום.',
@@ -65,16 +64,13 @@
     pasteOk: function (n) { return 'זיהינו ' + n + ' פריטים מהסל. בדקו שהמחירים והכמויות נכונים — אפשר לתקן כל שורה.'; },
     pasteLinks: function (n) { return 'הוספנו ' + n + ' פריטים מהקישורים. השלימו את המחירים מהסל באמזון.'; },
     amazonProduct: function (n) { return 'מוצר מאמזון ' + n; },
-    copied: 'הקישור הועתק ✓', copyPrompt: 'העתיקו את הקישור:',
-    fromCart: '🛒 המחירים הגיעו מהסל באתר והם הערכות (אמצע טווח המחירים) — המחיר הסופי באמזון. אם המחיר באמזון שונה, עדכנו את השורה לפני ההזמנה. שמרו כל הזמנה מתחת ל-$75 והשאירו 3 ימים בין הזמנות.'
+    copied: 'הקישור הועתק ✓', copyPrompt: 'העתיקו את הקישור:'
   };
   var EXAMPLE = [
     { name: T.example[0], price: '44.99', qty: 1 },
     { name: T.example[1], price: '39.99', qty: 1 },
-    { name: T.example[2], price: '19.99', qty: 1 },
-    { name: T.example[3], price: '27.99', qty: 1 },
-    { name: T.example[4], price: '9.99', qty: 1 },
-    { name: T.example[5], price: '14.99', qty: 2 }
+    { name: T.example[2], price: '27.99', qty: 1 },
+    { name: T.example[3], price: '34.99', qty: 1 }
   ];
 
   var rowsEl = root.querySelector('[data-rows]');
@@ -353,21 +349,12 @@
   // matches a catalog product, its order gets an "add to Amazon cart" button.
   var CATALOG = [
     { asin: 'B07TVMNQ9Z', tokens: ['outdoormaster', 'goggle'] },
-    { asin: 'B0B682G99Z', tokens: ['outdoormaster', 'sock'] },
     { asin: 'B0CLGH1XVC', tokens: ['kelvin'] },
     { asin: 'B08CHDKLC4', tokens: ['odoland'] },
     { asin: 'B09G8Q34MK', tokens: ['retrospec'] },
-    { asin: 'B07NZNQFQ9', tokens: ['tsla'] },
-    { asin: 'B07PFGMG5F', tokens: ['achiou'] },
     { asin: 'B0DCYYJLRV', tokens: ['camel crown'] },
     { asin: 'B07PV69HTC', tokens: ['outdoor ventures'] },
-    { asin: 'B0H1TSH3JG', tokens: ['arctix', 'pant'] },
-    { asin: 'B0HB94XJ55', tokens: ['trendoux'] },
-    { asin: 'B0D93YCMH2', tokens: ['mcti'] },
-    { asin: 'B0BD96TCMJ', tokens: ['rossignol', 'evo'] },
-    { asin: 'B0F3FTKJ5V', tokens: ['nordica', 'cruise'] },
-    { asin: 'B0CJFV1LMY', tokens: ['advant'] },
-    { asin: 'B01MFG1362', tokens: ['athletico'] }
+    { asin: 'B0H1TSH3JG', tokens: ['arctix', 'pant'] }
   ];
   function matchAsin(name) {
     var n = String(name || '').toLowerCase();
@@ -497,16 +484,6 @@
       next.querySelector('[name="name"]').focus();
     }
   });
-
-  try {
-    if (sessionStorage.getItem('skiongear-from-cart')) {
-      sessionStorage.removeItem('skiongear-from-cart');
-      var note = document.createElement('p');
-      note.className = 'sp-note sp-from-cart';
-      note.textContent = T.fromCart;
-      resultEl.parentNode.insertBefore(note, resultEl);
-    }
-  } catch (e) { /* storage unavailable: fine */ }
 
   var hashRows = null;
   if (location.hash.indexOf('#c=') === 0) hashRows = decodeState(location.hash.slice(3));
