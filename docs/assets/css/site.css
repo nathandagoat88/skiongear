@@ -312,7 +312,7 @@ html[dir="ltr"] .kit-inside { padding-right: 0; padding-left: 1.1em; }
 @keyframes cart-bump { 30% { transform: scale(1.45); } }
 .sticky-bar .sticky-cart { flex: 1; background: var(--accent); color: #fff; font-weight: 700; font-size: 1.05em; padding: 16px 0 calc(16px + env(safe-area-inset-bottom)); border: 0; cursor: pointer; }
 .cart-overlay { position: fixed; inset: 0; background: rgba(15,34,51,.55); z-index: 10003; }
-.cart-drawer { position: fixed; top: 0; bottom: 0; inset-inline-end: 0; width: min(420px, 92vw); background: #fff; z-index: 10004; overflow-y: auto; padding: 1.2em; box-shadow: 0 0 40px rgba(15,34,51,.35); }
+.cart-drawer { position: fixed; top: 0; bottom: 0; inset-inline-end: 0; width: min(420px, 92vw); max-width: 100vw; box-sizing: border-box; background: #fff; z-index: 10004; overflow-y: auto; overflow-x: hidden; padding: 1.2em; box-shadow: 0 0 40px rgba(15,34,51,.35); }
 body.cart-open { overflow: hidden; }
 .cart-head { display: flex; justify-content: space-between; align-items: center; }
 .cart-head h2 { margin: 0; }
@@ -321,11 +321,11 @@ body.cart-open { overflow: hidden; }
 .cart-item { display: flex; gap: .8em; padding: .8em 0; border-bottom: 1px solid var(--line); align-items: flex-start; }
 .cart-item img { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; flex: none; }
 .cart-item-ico { width: 56px; height: 56px; border-radius: 10px; background: var(--ice); display: grid; place-items: center; flex: none; }
-.cart-item-main { display: flex; flex-direction: column; gap: .2em; min-width: 0; }
+.cart-item-main { display: flex; flex-direction: column; gap: .2em; min-width: 0; flex: 1; }
 .cart-item-name { font-weight: 700; color: var(--ink); }
 .cart-item-range { font-size: .85em; color: var(--muted); }
 .cart-item-nolink { font-size: .8em; color: #b26a00; }
-.cart-qty { display: inline-flex; align-items: center; gap: .5em; margin-top: .3em; }
+.cart-qty { display: inline-flex; align-items: center; gap: .5em; margin-top: .3em; flex-wrap: wrap; max-width: 100%; }
 .cart-qty button { width: 2em; height: 2em; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-size: 1em; }
 .cart-qty .cart-remove { width: auto; padding: 0 .7em; color: #d93a2b; font-size: .85em; }
 .cart-total { font-weight: 700; color: var(--ink); font-size: 1.05em; margin: 1em 0 .3em; }
@@ -337,3 +337,23 @@ body.cart-open { overflow: hidden; }
 
 /* cart drawer/overlay: template reset sets display:block on aside, defeating [hidden] */
 .cart-drawer[hidden], .cart-overlay[hidden] { display: none !important; }
+
+/* Template (main.css) styles every <button> as a huge pill: height/line-height
+   3.75em, padding 0 2.5em, overflow hidden. Inside the cart that clipped the
+   +/-/remove labels to half-height boxes and pushed rows past the drawer
+   edge on phones. Reset those properties for all cart controls. */
+.cart-drawer button, .cart-btn, .sticky-bar .sticky-cart, .btn {
+  height: auto; line-height: 1.4; letter-spacing: normal; text-transform: none;
+  white-space: normal; overflow: visible; max-width: 100%;
+}
+.cart-qty button { padding: 0; line-height: 1; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.cart-qty .cart-remove { padding: 0 .7em; }
+.cart-close { line-height: 1; padding: .3em .5em; }
+.cart-clear { padding: 0; }
+.cart-item-ico svg { display: block; }
+.cart-over75 { color: var(--ink); font-weight: 700; background: #fff8e6; border-radius: 10px; padding: .6em .8em; }
+@media (max-width: 480px) {
+  .cart-drawer { width: 94vw; padding: 1em; }
+  .cart-item { gap: .6em; }
+  .cart-item img, .cart-item-ico { width: 44px; height: 44px; }
+}
