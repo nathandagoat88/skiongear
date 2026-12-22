@@ -73,6 +73,11 @@ Guides exist to help visitors choose and buy the right gear.
 - `content/posts/*.html` — guides (metadata header incl. `order:`; the build
   sorts by it). `[[product:id]]` inserts a product card.
 - `content/home.html`, `about.html`, `disclosure.html`, `privacy.html`
+- `content/en/` — English pages (home, about, disclosure; products page is
+  generated). Audience: English-speaking Israelis (owner decision 2026-12-22),
+  so the under-$75 VAT hook stays. `LANG_PAIRS` in build.py maps HE<->EN
+  pages for the HE|EN switch and hreflang tags; unpaired pages switch to the
+  other language's home. Products carry `name_en`/`range_en`/`note_en`.
 - `products.json` — product entries (name, price range, Amazon link, image).
   Empty `"link"` falls back to a tagged Amazon search URL.
 - `build.py` — generates `docs/` (what GitHub Pages serves), sitemap, 404.
@@ -87,7 +92,7 @@ Guides exist to help visitors choose and buy the right gear.
 
 ## Current work
 
-- Bermi: paste-your-cart for the order splitter (split-calculator + splitter.js)
+- Bermi: English version slice 1 (bilingual build, HE|EN switch, /en/ home+products+about+disclosure)
 
 ## Known to-dos
 
@@ -132,3 +137,4 @@ Guides exist to help visitors choose and buy the right gear.
   (hero line, boots-guide links, this changelog kept from both). (Dash)
 - 2026-12-22 — Order splitter: paste-your-cart (visitors paste their Amazon cart page text; prices/quantities parsed locally in the browser; product-link paste adds rows to price manually). (Bermi)
 - 2026-12-22 — Order splitter: per-order "add to Amazon cart" buttons (ASIN cart links with the associate tag, from pasted product links or catalog name matching), shareable split links (#c= state), and phone/app paste instructions. (Bermi)
+- 2026-12-22 — English version slice 1: bilingual build (lang/dir template, HE|EN switch in header, hreflang pairs), /en/ home, products (25 products, English names/notes), about and disclosure for English-speaking Israelis; calculator and guides stay Hebrew until slice 2. (Bermi)

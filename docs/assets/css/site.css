@@ -244,3 +244,14 @@ html[dir="rtl"] .items.style1.medium > *:nth-child(3n + 1) { border-right-width:
 .filter-chips .chip { letter-spacing: 0; text-transform: none; height: auto; line-height: 1.5; box-shadow: none; font-weight: 400; }
 .splitter input[type="number"] { border: 0; box-shadow: inset 0 0 0 1px #c4c4c4; background: #fff; width: 100%; color: inherit; font: inherit; border-radius: 8px; }
 .splitter input[type="number"]:focus { box-shadow: inset 0 0 0 2px var(--blue); outline: 0; }
+
+/* Language switch + English (LTR) pages */
+.lang-switch { display: inline-flex; gap: .35em; align-items: center; color: #8fb8d8; font-size: .9em; }
+#topbar nav .lang-switch a { padding: .1em .3em; border-radius: 6px; }
+#topbar nav .lang-switch a.is-current { color: #fff; font-weight: 700; background: rgba(255,255,255,.14); }
+html[dir="ltr"] body { text-align: left; }
+html[dir="ltr"] ul, html[dir="ltr"] ol { padding-left: 1.25em; padding-right: 0; }
+html[dir="ltr"] ul.actions { padding-left: 0; }
+html[dir="ltr"] .guide-grid, html[dir="ltr"] .gallery .caption { text-align: left; }
+html[dir="ltr"] .post-body th, html[dir="ltr"] .post-body td { text-align: left; }
+html[dir="ltr"] .prod-filters .fl { margin-left: 0; margin-right: .4em; }
