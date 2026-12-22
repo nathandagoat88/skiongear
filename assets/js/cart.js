@@ -50,8 +50,8 @@
   var PRODUCTS = window.SKIONGEAR_PRODUCTS || {};
   var EN = document.documentElement.lang === 'en';
   var STORE_KEY = 'skiongear-cart-v1';
-  var scriptEl = document.querySelector('script[src$="assets/js/cart.js"]');
-  var BASE = scriptEl ? scriptEl.getAttribute('src').replace(/assets\/js\/cart\.js$/, '') : '';
+  var scriptEl = document.querySelector('script[src*="assets/js/cart.js"]');
+  var BASE = scriptEl ? scriptEl.getAttribute('src').replace(/assets\/js\/cart\.js.*$/, '') : '';
   var CALC_URL = BASE + (EN ? 'en/' : '') + 'split-calculator.html';
   var PRODUCTS_URL = BASE + (EN ? 'en/' : '') + 'products.html#kits';
 
@@ -63,7 +63,8 @@
     estimateNote: 'Prices are estimates from our price ranges — the final price is on Amazon. The calculator splits the cart into orders under $75; leave 3 days between orders.',
     noLink: 'No direct link yet — add this one manually on Amazon.',
     noLinkSome: 'Items marked above have no direct Amazon link yet — add them manually; the rest get one-click order buttons in the calculator.',
-    remove: 'Remove', qty: 'Quantity', added: 'Added ✓', onAmazon: 'on Amazon →'
+    remove: 'Remove', qty: 'Quantity', added: 'Added ✓', onAmazon: 'on Amazon →',
+    over75: 'Over $75 — that\'s fine: the calculator splits it into orders under $75 each (leave 3 days between orders), so no VAT surprise.'
   } : {
     title: 'הסל שלי', close: 'סגירת הסל', empty: 'הסל ריק.',
     emptyCta: 'לערכות המוכנות ולמוצרים', clear: 'ניקוי הסל',
@@ -72,7 +73,8 @@
     estimateNote: 'המחירים הם הערכות מטווחי המחירים שלנו — המחיר הסופי באמזון. המחשבון יחלק את הסל להזמנות מתחת ל-$75; השאירו 3 ימים בין הזמנות.',
     noLink: 'עדיין בלי קישור ישיר — הוסיפו את הפריט הזה ידנית באמזון.',
     noLinkSome: 'פריטים שמסומנים למעלה עדיין בלי קישור ישיר לאמזון — הוסיפו אותם ידנית; לשאר יהיו כפתורי הזמנה בלחיצה אחת במחשבון.',
-    remove: 'הסרה', qty: 'כמות', added: 'נוסף ✓', onAmazon: 'באמזון ←'
+    remove: 'הסרה', qty: 'כמות', added: 'נוסף ✓', onAmazon: 'באמזון ←',
+    over75: 'מעל $75 — וזה בסדר: המחשבון יחלק את הסל להזמנות מתחת ל-$75 כל אחת (השאירו 3 ימים בין הזמנות), בלי הפתעת מע״מ.'
   };
 
   function esc(s) {
@@ -124,7 +126,7 @@
       var range = EN ? (p.range_en || p.range) : p.range;
       if (!p.asin) anyNoLink = true;
       html += '<li class="cart-item">' +
-        (p.img ? '<img src="' + BASE + esc(p.img) + '" alt="" loading="lazy" width="56" height="56">' : '<span class="cart-item-ico">❄</span>') +
+        (p.img ? '<img src="' + BASE + esc(p.img) + '" alt="" loading="lazy" width="56" height="56">' : '<span class="cart-item-ico">' + (p.icon || '❄') + '</span>') +
         '<div class="cart-item-main"><span class="cart-item-name">' + esc(name) + '</span>' +
         '<span class="cart-item-range">' + esc(range) + ' · <a href="' + esc(p.href) + '" target="_blank" rel="sponsored nofollow noopener">' + T.onAmazon + '</a></span>' +
         (p.asin ? '' : '<span class="cart-item-nolink">' + T.noLink + '</span>') +
@@ -137,6 +139,8 @@
     });
     html += '</ul>';
     html += '<p class="cart-total">' + T.estimate(cartEstimate(cart, PRODUCTS).toFixed(2)) + '</p>';
+    var est = cartEstimate(cart, PRODUCTS);
+    if (est > 75) html += '<p class="cart-note cart-over75">' + T.over75 + '</p>';
     html += '<p class="cart-note">' + T.estimateNote + '</p>';
     if (anyNoLink) html += '<p class="cart-note">' + T.noLinkSome + '</p>';
     html += '<button type="button" class="btn cart-split" data-cart-split>' + T.split + '</button>';
