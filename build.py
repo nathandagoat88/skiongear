@@ -279,8 +279,11 @@ def author_box(pre):
     mail = (f' · <a href="mailto:{html.escape(AUTHOR_EMAIL)}" dir="ltr">{html.escape(AUTHOR_EMAIL)}</a>'
             if AUTHOR_EMAIL else "")
     return f"""<aside class="author-box">
+  <img class="author-photo" src="{pre}assets/img/natan.svg" alt="{html.escape(AUTHOR_NAME)}" width="320" height="320" loading="lazy">
+  <div class="author-box-text">
   <p class="author-name">נכתב על ידי {html.escape(AUTHOR_NAME)}</p>
-  <p>גולש סקי עם כמה עונות ניסיון בניו המפשייר (ארה״ב), גודאורי (גאורגיה) ובורובץ (בולגריה). כותב את מדריכי skiongear בעברית כדי שישראלים יוכלו להצטייד לסקי מאמזון בלי לשלם מע״מ מיותר. <a href="{pre}about.html">עוד עליי ועל האתר</a>{mail}</p>
+  <p>גולש סקי מבית שמש, עם כמה עונות ניסיון בניו המפשייר (ארה״ב), גודאורי (גאורגיה) ובורובץ (בולגריה). כותב את מדריכי skiongear בעברית כדי שישראלים יוכלו להצטייד לסקי מאמזון בלי לשלם מע״מ מיותר. <a href="{pre}about.html">עוד עליי ועל האתר</a>{mail}</p>
+  </div>
 </aside>"""
 
 
@@ -288,8 +291,11 @@ def author_box_en(pre):
     mail = (f' · <a href="mailto:{html.escape(AUTHOR_EMAIL)}">{html.escape(AUTHOR_EMAIL)}</a>'
             if AUTHOR_EMAIL else "")
     return f"""<aside class="author-box">
+  <img class="author-photo" src="{pre}assets/img/natan.svg" alt="Natan Akselrud" width="320" height="320" loading="lazy">
+  <div class="author-box-text">
   <p class="author-name">Written by Natan Akselrud</p>
-  <p>A skier with several seasons of experience in New Hampshire (USA), Gudauri (Georgia) and Borovets (Bulgaria). I write the skiongear guides so Israelis can gear up for skiing from Amazon without paying unnecessary VAT. <a href="{pre}en/about.html">More about me and the site</a>{mail}</p>
+  <p>A skier from Beit Shemesh, with several seasons of experience in New Hampshire (USA), Gudauri (Georgia) and Borovets (Bulgaria). I write the skiongear guides so Israelis can gear up for skiing from Amazon without paying unnecessary VAT. <a href="{pre}en/about.html">More about me and the site</a>{mail}</p>
+  </div>
 </aside>"""
 
 
@@ -415,14 +421,14 @@ def page(title, description, sections, path, extra_head="", scripts=(), lang="he
 # sum of the items' estimated ranges.
 # If every item has an ASIN, the button adds the package to the Amazon cart;
 # otherwise there is one Amazon button per item.
-CHECKED = {"checked": "22 בדצמבר 2026", "checked_en": "22 December 2026"}
+CHECKED = {"checked": "23 בדצמבר 2026", "checked_en": "23 December 2026"}
 KITS = [
     {"name_he": "מעיל + משקפי סקי", "name_en": "Jacket + goggles",
-     "items": ["camel-crown-jacket", "odoland-goggles"], "usd": (55, 65), **CHECKED},
+     "items": ["camel-crown-jacket", "odoland-goggles"], "usd": (58, 68), **CHECKED},
     {"name_he": "מכנסיים + משקפי סקי", "name_en": "Pants + goggles",
-     "items": ["outdoor-ventures-pants", "odoland-goggles"], "usd": (65, 75), **CHECKED},
+     "items": ["outdoor-ventures-pants", "odoland-goggles"], "usd": (60, 70), **CHECKED},
     {"name_he": "קסדה + משקפי סקי (סט אחד)", "name_en": "Helmet + goggles (one set)",
-     "items": ["odoland-helmet"], "usd": (50, 60), **CHECKED},
+     "items": ["odoland-helmet"], "usd": (45, 55), **CHECKED},
     {"name_he": "ילדים: מכנסיים + משקפי סקי", "name_en": "Kids: pants + goggles",
      "items": ["arctix-kids-pants", "kids-ski-goggles"]},
     {"name_he": "ילדים: קסדה + משקפי סקי", "name_en": "Kids: helmet + goggles",
@@ -477,8 +483,8 @@ def kit_card(kit, pre, lang):
         note += ("Over $75? Order the items separately, 3 days apart." if en
                  else "עבר את $75? הזמינו כל פריט לבד, בהפרש של 3 ימים.")
     else:
-        note += ("Check that goggles are included." if en
-                 else "בדקו שהסט כולל משקפיים.")
+        note += ("Check that goggles are included and shipping is free." if en
+                 else "בדקו שהסט כולל משקפיים ושהמשלוח חינם.")
     return f"""
 <div class="kit-card">
   <div class="kit-imgs">{imgs}</div>
@@ -493,14 +499,31 @@ def kit_card(kit, pre, lang):
 
 def kits_section(pre, lang):
     cards = "".join(kit_card(k, pre, lang) for k in KITS)
-    title, sub = (("Pick a package", "Each package is one Amazon order.") if lang == "en"
-                  else ("בחרו חבילה", "כל חבילה היא הזמנה אחת באמזון."))
+    if lang == "en":
+        title = "Pick a package"
+        sub = ("Each package is one Amazon order, planned to land between $50 and $75: "
+               "above the free-shipping line, below the VAT cap. I check the prices and "
+               "write the date on every package.")
+        note = ("Prices on Amazon change all the time, and I can't see live prices from here — "
+                "so every package shows a price range and the date I checked it. "
+                "The final price is the one Amazon shows you at checkout: if the total "
+                "passes $75, don't pay — split the order instead (3 days apart).")
+    else:
+        title = "בחרו חבילה"
+        sub = ("כל חבילה היא הזמנה אחת באמזון, מתוכננת לנחות בין $50 ל-$75: "
+               "מעל קו המשלוח החינם, מתחת לתקרת המע\"מ. אני בודק את המחירים וכותב "
+               "את תאריך הבדיקה על כל חבילה.")
+        note = ("המחירים באמזון משתנים כל הזמן, ואני לא יכול לראות מחירים חיים מכאן — "
+                "לכן על כל חבילה מופיע טווח מחירים ותאריך הבדיקה. "
+                "המחיר הסופי הוא מה שאמזון מראה בקופה: אם הסכום עבר את $75, אל תשלמו — "
+                "פצלו את ההזמנה (בהפרש של 3 ימים).")
     return f"""
 <section class="wrapper style1 tool-wrap kits-wrap" id="kits">
   <div class="inner">
     <h2>{title}</h2>
     <p>{sub}</p>
     <div class="kits">{cards}</div>
+    <p class="price-note">{note}</p>
   </div>
 </section>"""
 
@@ -511,14 +534,27 @@ def products_page(lang="he"):
     order = list(CAT_ICON)
     pids = sorted(PRODUCTS, key=lambda k: order.index(PRODUCTS[k]["category"]))
     items = "\n".join(f'<div class="prod-item">{product_card(pid, pre, lang)}</div>' for pid in pids)
-    crumb, h1, lead = (("Home", "Single items", "Jackets, pants, goggles and helmets, one by one.") if en
-                       else ("ראשי", "פריטים בודדים", "מעילים, מכנסיים, משקפיים וקסדות, כל פריט לבד."))
+    if en:
+        crumb, h1 = "Home", "Single items"
+        lead = "Prefer to pick item by item? These are the same jackets, pants, goggles and helmets that go into the packages, one by one."
+        singles_note = ('Heads up: a single item under $49 may not get free shipping to Israel, '
+                        'and prices here are ranges with the date I checked them — the final price '
+                        'is on Amazon. For most people the <a href="index.html#kits">packages</a> '
+                        'work out better: one order, free shipping, no VAT.')
+    else:
+        crumb, h1 = "ראשי", "פריטים בודדים"
+        lead = "מעדיפים לבחור פריט-פריט? אלה אותם מעילים, מכנסיים, משקפיים וקסדות שבחבילות, כל אחד לבד."
+        singles_note = ('שימו לב: פריט בודד מתחת ל-$49 עלול לא לכלול משלוח חינם לישראל, '
+                        'והמחירים כאן הם טווחים עם תאריך הבדיקה — המחיר הסופי באמזון. '
+                        'לרוב האנשים <a href="index.html#kits">החבילות</a> משתלמות יותר: '
+                        'הזמנה אחת, משלוח חינם, בלי מע\"מ.')
     return f"""
 <section class="wrapper style1 tool-head" id="items">
   <div class="inner">
     <p class="crumbs"><a href="index.html">{crumb}</a> / {h1}</p>
     <h1>{h1}</h1>
     <p class="major">{lead}</p>
+    <p class="singles-note">{singles_note}</p>
   </div>
 </section>
 <section class="wrapper style1 tool-wrap">

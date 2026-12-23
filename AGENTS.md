@@ -98,7 +98,7 @@ Don't add gloves, layers, boots or accessories back.
 
 ## Current work
 
-- Bermi: English top-3 guides (branch english-guides-top3) — beginner, split-orders and jacket guides translated (under-$75 guide was removed in PR #21), EN guides index, hreflang, sitemap. Owner granted full-auto operation except spending money on 2026-12-23, so this PR merges on green checks.
+- Bermi: trust + design pass (branch trust-design-pass) — owner said the site "looks scammy"; author photo/voice up front (assets/img/natan.svg, SVG-wrapped crop of owner's profile photo), honest affiliate + price-range labeling near the top, packages as hero, single items visually secondary, price ranges re-checked 23 Dec 2026 against public sources and package totals re-buffered under $75. Full-auto except spending, merges on green checks.
 
 ## Known to-dos
 
@@ -159,3 +159,16 @@ Don't add gloves, layers, boots or accessories back.
   goggles replace OutdoorMaster PRO in the packages so all three adult packages
   land in $50-$75. (Claude)
 - 2026-12-23 — English guides slice: beginner, split-orders and CAMEL CROWN jacket guides translated to /en/posts/, new /en/guides.html index (remaining guides honestly labeled Hebrew), EN footer Guides link now English, hreflang pairs + sitemap updated. (Bermi, full-auto grant)
+- 2026-12-23 — Trust + design pass (owner: site "looks scammy"): hero rewritten
+  in Natan's voice with the VAT problem and an honest "how this site makes
+  money" line up front, author strip with his photo under the hero (HE+EN),
+  photo in guide author boxes and on About, Beit Shemesh named, packages
+  section explains price ranges + checked dates + "final price on Amazon, if
+  over $75 split 3 days apart", single-items page explicitly secondary
+  (muted cards, under-$49 shipping warning), CSS polish ([hidden] guard,
+  overflow-x clip, kit card lift, focus outlines). Prices re-checked 23 Dec
+  2026 via public aggregators/trackers (Amazon blocks live reads; no
+  Creators API yet): jacket range up, helmet-set range down, package totals
+  re-buffered so normal movement stays under $75. Meta description no longer
+  names destinations. docs/ hand-mirrored (build.py not run this session);
+  next build should reproduce it. (Bermi, full-auto grant)
