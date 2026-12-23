@@ -109,6 +109,14 @@ Don't add gloves, layers, boots or accessories back.
   prices move. Package totals are the `usd` ranges in `KITS`.
 - Odoland goggles (`odoland-goggles`): confirm UV400, OTG and helmet fit on the product page, then
   add the confirmed details to its note.
+- Arctix pants ASIN `B0H1TSH3JG` looks dead/wrong: zero public index hits on
+  2026-12-23 (every other catalog ASIN is indexed). Verify live on Amazon; if
+  dead, swap to a verified child ASIN (e.g. Black Medium `B006C3YHKI`, ~$50.99)
+  only after checking it ships to Israel. Also update the splitter CATALOG.
+- Variant-level Israel shipping is unverified for every product except the
+  jacket (owner checked: L ships, M does not, 2026-12-23). Public sources do
+  not carry per-size eligibility; needs a live Amazon check per size/color
+  with an Israeli delivery address before claiming shipping on any card.
 
 ## Changelog
 
