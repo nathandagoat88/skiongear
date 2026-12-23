@@ -28,7 +28,8 @@
     lowStatus: function (need, lo, hi, cap) { return 'You are ' + need + ' short of free shipping. Add a small item costing ' + lo + '–' + hi + ', or pay for shipping. If you pay for shipping, keep products plus shipping together at or under ' + cap + '.'; },
     okStatus: function (room) { return 'In the window: free shipping (on items marked for it) and no VAT. Room left: ' + room + '.'; },
     cartBtn: 'Add this order to my Amazon cart',
-    cartNote: 'The button adds the items in the default size and color — check them in your Amazon cart before paying.',
+    cartNote: 'The button adds the items in the default size and color — check them in your Amazon cart before paying, and confirm each item ships to Israel in your exact size (shipping eligibility changes by size).',
+    checkoutWarn: function (cap) { return '⚠️ <strong>Before you pay, check the total in your Amazon cart.</strong> Prices move: if an order is over ' + cap + ' at checkout, remove the cheapest item or split it into two orders 3 days apart — over the cap you pay 18% VAT on everything.'; },
     cartMissing: function (n) { return ' ' + n + ' item(s) in this order have no direct link — add them manually.'; },
     gapTip: function (gap) { return '📅 <strong>Leave ' + gap + ' days between orders.</strong> Several packages from the same seller to the same person, shipped within 72 hours, can be treated as one shipment, and then VAT is charged on the combined total. Place each order after the previous one has shipped, and at least ' + gap + ' days after it.'; },
     heuristic: function (n) { return 'With more than ' + n + ' items the split is calculated with a fast method instead of checking every option. It is good, but not always the best.'; },
@@ -55,7 +56,8 @@
     lowStatus: function (need, lo, hi, cap) { return 'חסרים ' + need + ' למשלוח חינם. אפשר להוסיף פריט קטן שעולה ' + lo + '–' + hi + ', או לשלם משלוח. אם משלמים משלוח, כדאי שגם המוצרים יחד עם דמי המשלוח לא יעברו ' + cap + '.'; },
     okStatus: function (room) { return 'בתוך החלון: משלוח חינם (על מוצרים שמסומנים לכך) ובלי מע"מ. נשאר מקום ל-' + room + '.'; },
     cartBtn: 'הוסיפו את ההזמנה לסל באמזון',
-    cartNote: 'הכפתור מוסיף את הפריטים במידה ובצבע ברירת המחדל — בדקו בסל באמזון לפני התשלום.',
+    cartNote: 'הכפתור מוסיף את הפריטים במידה ובצבע ברירת המחדל — בדקו בסל באמזון לפני התשלום, וודאו שכל פריט נשלח לישראל במידה המדויקת שלכם (הזכאות למשלוח משתנה לפי מידה).',
+    checkoutWarn: function (cap) { return '⚠️ <strong>לפני התשלום, בדקו את הסכום בסל באמזון.</strong> המחירים זזים: אם הזמנה עברה את ' + cap + ' בקופה, הורידו את הפריט הזול ביותר או פצלו לשתי הזמנות בהפרש של 3 ימים — מעל התקרה משלמים 18% מע"מ על הכל.'; },
     cartMissing: function (n) { return ' ' + n + ' פריטים בהזמנה בלי קישור ישיר — הוסיפו אותם ידנית.'; },
     gapTip: function (gap) { return '📅 <strong>מרווח של ' + gap + ' ימים בין הזמנות.</strong> כמה חבילות מאותו ספק לאותו אדם שנשלחות בהפרש של עד 72 שעות עלולות להיחשב כמשלוח אחד, ואז המע"מ מחושב על הסכום של כולן יחד. בצעו כל הזמנה אחרי שהקודמת כבר יצאה למשלוח, ולפחות ' + gap + ' ימים אחריה.'; },
     heuristic: function (n) { return 'עם יותר מ-' + n + ' פריטים החלוקה מחושבת בשיטה מהירה ולא בבדיקה של כל האפשרויות. היא טובה, אבל לא תמיד הכי טובה.'; },
@@ -289,6 +291,7 @@
     if (over.length) bits.push(T.overWin(over.length, money(cap)));
     html += '<span>' + bits.join(' · ') + '</span>' +
       '<span class="sp-share"><button type="button" class="button small" data-share>' + T.share + '</button> <span data-share-msg aria-live="polite"></span></span></div>';
+    html += '<p class="sp-warn sp-checkout">' + T.checkoutWarn(money(cap)) + '</p>';
 
     html += '<ol class="sp-orders">';
     orders.forEach(function (o, k) {
