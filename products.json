@@ -3,15 +3,15 @@
     "name": "CAMEL CROWN מעיל סקי עמיד למים",
     "name_en": "CAMEL CROWN waterproof ski jacket",
     "category": "מעיל",
-    "range": "בין $30 ל-$40 לפני משלוח",
-    "range_en": "$30–$40 before shipping",
+    "range": "בין $38 ל-$45 לפני משלוח",
+    "range_en": "$38–$45 before shipping",
     "search": "CAMEL CROWN ski jacket waterproof",
     "note": "מעיל מבודד עם ברדס, שרוולים עם חפת פנימי וכיסים לסקי-פס. אחד המעילים הזולים עם דירוג גבוה מאוד ואלפי ביקורות. מתאים לרוב הימים באתרים כמו בנסקו וגודאורי.",
     "note_en": "Insulated hooded jacket with inner cuffs and ski-pass pockets. One of the cheapest jackets with a very high rating and thousands of reviews. Good for most days at resorts like Bansko and Gudauri.",
     "link": "https://www.amazon.com/dp/B0DCYYJLRV",
     "image": "assets/img/products/camel-crown-jacket.svg",
-    "checked": "22 בדצמבר 2026",
-    "checked_en": "22 December 2026"
+    "checked": "23 בדצמבר 2026",
+    "checked_en": "23 December 2026"
   },
   "outdoor-ventures-pants": {
     "name": "Outdoor Ventures מכנסי סקי מבודדים",
@@ -24,20 +24,22 @@
     "note_en": "Insulated pants with a snow gaiter at the ankle that fits over the boot. A good pick for beginners and anyone who feels the cold.",
     "link": "https://www.amazon.com/dp/B07PV69HTC",
     "image": "assets/img/products/outdoor-ventures-pants.svg",
-    "checked": "22 בדצמבר 2026",
-    "checked_en": "22 December 2026"
+    "checked": "23 בדצמבר 2026",
+    "checked_en": "23 December 2026"
   },
   "arctix-pants": {
     "name": "Arctix מכנסי שלג מבודדים",
     "name_en": "Arctix insulated snow pants",
     "category": "מכנסיים",
-    "range": "₪130-230 לפני משלוח",
-    "range_en": "₪130–230 before shipping",
+    "range": "בין $45 ל-$62 לפני משלוח",
+    "range_en": "$45–$62 before shipping",
     "search": "Arctix insulated snow pants",
     "note": "מותג ותיק ופופולרי בקטגוריה. לרוב מגיע לבד למשלוח חינם או קרוב אליו, אז אפשר להזמין אותו בהזמנה נפרדת.",
     "note_en": "A veteran, popular brand in this category. On its own it usually reaches free shipping or gets close, so it works as an order by itself.",
     "link": "https://www.amazon.com/dp/B0H1TSH3JG",
-    "image": "assets/img/products/arctix-pants.svg"
+    "image": "assets/img/products/arctix-pants.svg",
+    "checked": "23 בדצמבר 2026",
+    "checked_en": "23 December 2026"
   },
   "odoland-goggles": {
     "name": "Odoland משקפי סקי עם עדשה כדורית",
@@ -50,60 +52,64 @@
     "note_en": "Our lower-priced goggles, the ones in the packages. Before ordering, check the product page for UV400 protection, helmet fit and, if you need it, room for prescription glasses (OTG).",
     "link": "https://www.amazon.com/dp/B07RZRKYQN",
     "image": "assets/img/products/odoland-goggles.svg",
-    "checked": "22 בדצמבר 2026",
-    "checked_en": "22 December 2026"
+    "checked": "23 בדצמבר 2026",
+    "checked_en": "23 December 2026"
   },
   "outdoormaster-goggles": {
     "name": "OutdoorMaster PRO משקפי סקי עם עדשה מתחלפת",
     "name_en": "OutdoorMaster PRO ski goggles with interchangeable lens",
     "category": "משקפי סקי",
-    "range": "בין $35 ל-$45 לפני משלוח",
-    "range_en": "$35–$45 before shipping",
+    "range": "בין $32 ל-$40 לפני משלוח",
+    "range_en": "$32–$40 before shipping",
     "search": "OutdoorMaster ski goggles",
     "note": "משקפי OTG שאפשר ללבוש מעל משקפי ראייה, עם הגנת UV400 ואפשרות להחליף עדשה. מהמשקפיים התקציביים הכי מוכרים באמזון.",
     "note_en": "OTG goggles that fit over prescription glasses, with UV400 protection and a swappable lens. Among the best-known budget goggles on Amazon.",
     "link": "https://www.amazon.com/dp/B07TVMNQ9Z",
     "image": "assets/img/products/outdoormaster-goggles.svg",
-    "checked": "22 בדצמבר 2026",
-    "checked_en": "22 December 2026"
+    "checked": "23 בדצמבר 2026",
+    "checked_en": "23 December 2026"
   },
   "odoland-helmet": {
     "name": "Odoland קסדת סקי (סט עם משקפיים)",
     "name_en": "Odoland ski helmet (set with goggles)",
     "category": "קסדה",
-    "range": "בין $50 ל-$60 לפני משלוח",
-    "range_en": "$50–$60 before shipping",
+    "range": "בין $45 ל-$55 לפני משלוח",
+    "range_en": "$45–$55 before shipping",
     "search": "Odoland ski helmet goggles set",
     "note": "לרוב נמכרת כסט קסדה + משקפיים, מה שהופך אותה לפתרון מהיר וזול למתחילים. בדקו שהסט כולו נשאר מתחת לתקרת הפטור.",
     "note_en": "Usually sold as a helmet + goggles set, which makes it a fast, cheap solution for beginners. Check that the whole set stays under the exemption cap.",
     "link": "https://www.amazon.com/dp/B08CHDKLC4",
     "image": "assets/img/products/odoland-helmet.svg",
-    "checked": "22 בדצמבר 2026",
-    "checked_en": "22 December 2026"
+    "checked": "23 בדצמבר 2026",
+    "checked_en": "23 December 2026"
   },
   "kelvin-helmet": {
     "name": "OutdoorMaster Kelvin II קסדת סקי",
     "name_en": "OutdoorMaster Kelvin II ski helmet",
     "category": "קסדה",
-    "range": "₪150-250 לפני משלוח",
-    "range_en": "₪150–250 before shipping",
+    "range": "בין $44 ל-$50 לפני משלוח",
+    "range_en": "$44–$50 before shipping",
     "search": "OutdoorMaster Kelvin II ski helmet",
     "note": "קסדה קלה עם 14 פתחי אוורור, גלגלת התאמה מאחור ותאימות טובה למשקפי OutdoorMaster.",
     "note_en": "A light helmet with 14 vents, a rear adjustment dial and good compatibility with OutdoorMaster goggles.",
     "link": "https://www.amazon.com/dp/B0CLGH1XVC",
-    "image": "assets/img/products/kelvin-helmet.svg"
+    "image": "assets/img/products/kelvin-helmet.svg",
+    "checked": "23 בדצמבר 2026",
+    "checked_en": "23 December 2026"
   },
   "retrospec-helmet": {
     "name": "Retrospec קסדת סקי וסנובורד",
     "name_en": "Retrospec ski and snowboard helmet",
     "category": "קסדה",
-    "range": "₪130-250 לפני משלוח",
-    "range_en": "₪130–250 before shipping",
+    "range": "בין $40 ל-$48 לפני משלוח",
+    "range_en": "$40–$48 before shipping",
     "search": "Retrospec ski snowboard helmet",
     "note": "קסדה פשוטה ונוחה עם ריפוד אוזניים נשלף. בדקו בעמוד המוצר אם הדגם הספציפי כולל MIPS.",
     "note_en": "A simple, comfortable helmet with removable ear pads. Check on the product page whether the specific model includes MIPS.",
     "link": "https://www.amazon.com/dp/B09G8Q34MK",
-    "image": "assets/img/products/retrospec-helmet.svg"
+    "image": "assets/img/products/retrospec-helmet.svg",
+    "checked": "23 בדצמבר 2026",
+    "checked_en": "23 December 2026"
   },
   "arctix-kids-pants": {
     "name": "Arctix מכנסי שלג לילדים",
@@ -140,8 +146,8 @@
     "icon": "goggles",
     "band": "small",
     "unchecked": true,
-    "range": "פריט קטן-בינוני, בדרך כלל בין $15 ל-$30 בערך",
-    "range_en": "Small-to-medium item, usually about $15–$30",
+    "range": "פריט קטן-בינוני, בדרך כלל בין $20 ל-$30 בערך",
+    "range_en": "Small-to-medium item, usually about $20–$30",
     "search": "kids ski goggles UV400",
     "note": "משקפיים בגודל ילדים שיושבים טוב בתוך פתח הקסדה. בדקו UV400, עדשה כפולה (מפחיתה אדים) ורצועה ארוכה מספיק לקסדה. אם אפשר, הזמינו באותה הזמנה עם הקסדה כדי לוודא שהם מתאימים.",
     "note_en": "Kids'-size goggles that sit well inside the helmet opening. Check for UV400, a double lens (reduces fogging) and a strap long enough for a helmet. If you can, order them in the same order as the helmet to be sure they fit together.",
