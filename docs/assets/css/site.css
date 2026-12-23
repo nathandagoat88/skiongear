@@ -354,3 +354,9 @@ body { overflow-x: clip; }
 
 /* Keyboard focus stays visible everywhere */
 a:focus-visible, .btn:focus-visible, .button:focus-visible { outline: 3px solid #8fd0ff; outline-offset: 2px; }
+
+/* Checkout-step warning: prices drift, the cart total is the truth */
+.checkout-warn { background: #fff1ee; border: 1px solid #f3c6bb; border-radius: 12px; padding: .8em 1.1em; font-size: .92em; line-height: 1.6; margin-top: 1em; }
+.sp-checkout { font-size: .9em; line-height: 1.55; }
+.price-note.checkout-warn { text-align: right; }
+html[dir="ltr"] .price-note.checkout-warn { text-align: left; }

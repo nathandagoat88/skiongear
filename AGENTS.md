@@ -98,7 +98,7 @@ Don't add gloves, layers, boots or accessories back.
 
 ## Current work
 
-- Bermi: trust + design pass (branch trust-design-pass) — owner said the site "looks scammy"; author photo/voice up front (assets/img/natan.svg, SVG-wrapped crop of owner's profile photo), honest affiliate + price-range labeling near the top, packages as hero, single items visually secondary, price ranges re-checked 23 Dec 2026 against public sources and package totals re-buffered under $75. Full-auto except spending, merges on green checks.
+- Bermi: checkout-warning + variant-shipping follow-up (branch checkout-warning-variants); trust + design pass merged as PR #23 (branch trust-design-pass) — owner said the site "looks scammy"; author photo/voice up front (assets/img/natan.svg, SVG-wrapped crop of owner's profile photo), honest affiliate + price-range labeling near the top, packages as hero, single items visually secondary, price ranges re-checked 23 Dec 2026 against public sources and package totals re-buffered under $75. Full-auto except spending, merges on green checks.
 
 ## Known to-dos
 
@@ -109,6 +109,14 @@ Don't add gloves, layers, boots or accessories back.
   prices move. Package totals are the `usd` ranges in `KITS`.
 - Odoland goggles (`odoland-goggles`): confirm UV400, OTG and helmet fit on the product page, then
   add the confirmed details to its note.
+- Arctix pants ASIN `B0H1TSH3JG` looks dead/wrong: zero public index hits on
+  2026-12-23 (every other catalog ASIN is indexed). Verify live on Amazon; if
+  dead, swap to a verified child ASIN (e.g. Black Medium `B006C3YHKI`, ~$50.99)
+  only after checking it ships to Israel. Also update the splitter CATALOG.
+- Variant-level Israel shipping is unverified for every product except the
+  jacket (owner checked: L ships, M does not, 2026-12-23). Public sources do
+  not carry per-size eligibility; needs a live Amazon check per size/color
+  with an Israeli delivery address before claiming shipping on any card.
 
 ## Changelog
 
@@ -172,3 +180,14 @@ Don't add gloves, layers, boots or accessories back.
   re-buffered so normal movement stays under $75. Meta description no longer
   names destinations. docs/ hand-mirrored (build.py not run this session);
   next build should reproduce it. (Bermi, full-auto grant)
+- 2026-12-23 — Checkout-warning + variant-shipping follow-up (owner: prices
+  fluctuate, packages must not drift over $75; jacket ships to Israel in L
+  but not M): package aim tops tightened ($58-66 / $60-68) and copy names the
+  headroom; explicit checkout step wherever packages/calculator results show
+  (check cart total before paying; over $75 remove cheapest item or split,
+  3 days apart; confirm exact size ships to Israel); jacket card/package note
+  states L ships / M does not as of last check; calculator results render the
+  warning; product-card small print adds exact-size shipping confirm.
+  Variant eligibility for other items could not be verified from public
+  sources (Amazon blocks live reads) — labeled as check-your-size, not claimed.
+  docs/ hand-mirrored again; asset hash bumped. (Bermi, full-auto grant)

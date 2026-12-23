@@ -183,7 +183,7 @@ def product_card(pid, prefix="../", lang="he"):
   <a class="btn" href="{html.escape(href)}" target="_blank" rel="sponsored nofollow noopener"
      data-product="{pid}">See it on Amazon \u2192</a>
   </div>
-  <p class="product-small">Prices and availability change. On the product page, check that it says "No Import Charges" and that the order total stays under $75.</p>
+  <p class="product-small">Prices and availability change, and shipping eligibility changes by size. On the product page, confirm your exact size ships to Israel, check that it says "No Import Charges", and check the cart total before paying — keep the order under $75.</p>
   </div>
 </div>"""
     return f"""
@@ -200,7 +200,7 @@ def product_card(pid, prefix="../", lang="he"):
   <a class="btn" href="{html.escape(href)}" target="_blank" rel="sponsored nofollow noopener"
      data-product="{pid}">לצפייה באמזון ←</a>
   </div>
-  <p class="product-small">המחיר והזמינות משתנים. בדקו בעמוד המוצר שמופיע "No Import Charges" ושסכום המוצרים בהזמנה נשאר מתחת ל-$75.</p>
+  <p class="product-small">המחיר והזמינות משתנים, וגם הזכאות למשלוח משתנה לפי מידה. בדקו בעמוד המוצר שהמידה המדויקת שלכם נשלחה לישראל, שמופיע "No Import Charges", ובדקו את סכום הסל לפני התשלום — שמרו את ההזמנה מתחת ל-$75.</p>
   </div>
 </div>"""
 
@@ -424,9 +424,9 @@ def page(title, description, sections, path, extra_head="", scripts=(), lang="he
 CHECKED = {"checked": "23 בדצמבר 2026", "checked_en": "23 December 2026"}
 KITS = [
     {"name_he": "מעיל + משקפי סקי", "name_en": "Jacket + goggles",
-     "items": ["camel-crown-jacket", "odoland-goggles"], "usd": (58, 68), **CHECKED},
+     "items": ["camel-crown-jacket", "odoland-goggles"], "usd": (58, 66), **CHECKED},
     {"name_he": "מכנסיים + משקפי סקי", "name_en": "Pants + goggles",
-     "items": ["outdoor-ventures-pants", "odoland-goggles"], "usd": (60, 70), **CHECKED},
+     "items": ["outdoor-ventures-pants", "odoland-goggles"], "usd": (60, 68), **CHECKED},
     {"name_he": "קסדה + משקפי סקי (סט אחד)", "name_en": "Helmet + goggles (one set)",
      "items": ["odoland-helmet"], "usd": (45, 55), **CHECKED},
     {"name_he": "ילדים: מכנסיים + משקפי סקי", "name_en": "Kids: pants + goggles",
@@ -480,11 +480,11 @@ def kit_card(kit, pre, lang):
             f'{short[PRODUCTS[pid]["icon"]][0 if en else 1]} {"on Amazon →" if en else "באמזון ←"}</a>' for pid in pids)
         note = ("Choose your size on Amazon. " if en else "בחרו מידה באמזון. ")
     if len(pids) > 1:
-        note += ("Over $75? Order the items separately, 3 days apart." if en
-                 else "עבר את $75? הזמינו כל פריט לבד, בהפרש של 3 ימים.")
+        note += ("Check the cart total before paying — over $75? Remove the cheapest item or order separately, 3 days apart. Confirm each item ships to Israel in your size." if en
+                 else "בדקו את סכום הסל לפני התשלום — עבר את $75? הורידו את הפריט הזול ביותר או הזמינו בנפרד, בהפרש של 3 ימים. ודאו שכל פריט נשלח לישראל במידה שלכם.")
     else:
-        note += ("Check that goggles are included and shipping is free." if en
-                 else "בדקו שהסט כולל משקפיים ושהמשלוח חינם.")
+        note += ("Check the cart total before paying, that goggles are included, and that it ships to Israel in your size with free shipping." if en
+                 else "בדקו את סכום הסל לפני התשלום, שהסט כולל משקפיים, ושהוא נשלח לישראל במידה שלכם עם משלוח חינם.")
     return f"""
 <div class="kit-card">
   <div class="kit-imgs">{imgs}</div>
@@ -501,29 +501,37 @@ def kits_section(pre, lang):
     cards = "".join(kit_card(k, pre, lang) for k in KITS)
     if lang == "en":
         title = "Pick a package"
-        sub = ("Each package is one Amazon order, planned to land between $50 and $75: "
+        sub = ("Each package is one Amazon order, planned to land between $50 and $75 with headroom under the cap: "
                "above the free-shipping line, below the VAT cap. I check the prices and "
                "write the date on every package.")
-        note = ("Prices on Amazon change all the time, and I can't see live prices from here — "
-                "so every package shows a price range and the date I checked it. "
-                "The final price is the one Amazon shows you at checkout: if the total "
-                "passes $75, don't pay — split the order instead (3 days apart).")
+        note = ("⚠️ Prices on Amazon move a lot, and I can't see live prices from here — "
+                "so every package shows a price range, the date I checked it, and headroom "
+                "under the $75 cap. <strong>Before you pay, check the total in your Amazon "
+                "cart.</strong> If it drifted over $75, remove the cheapest item or split "
+                "the order (3 days apart) — over the cap you pay 18% VAT on everything. "
+                "Also confirm each item ships to Israel in your exact size: eligibility "
+                "changes by size (for example, the jacket above ships in Large but not "
+                "Medium, as of our last check).")
     else:
         title = "בחרו חבילה"
-        sub = ("כל חבילה היא הזמנה אחת באמזון, מתוכננת לנחות בין $50 ל-$75: "
+        sub = ("כל חבילה היא הזמנה אחת באמזון, מתוכננת לנחות בין $50 ל-$75 עם מרווח ביטחון מתחת לתקרה: "
                "מעל קו המשלוח החינם, מתחת לתקרת המע\"מ. אני בודק את המחירים וכותב "
                "את תאריך הבדיקה על כל חבילה.")
-        note = ("המחירים באמזון משתנים כל הזמן, ואני לא יכול לראות מחירים חיים מכאן — "
-                "לכן על כל חבילה מופיע טווח מחירים ותאריך הבדיקה. "
-                "המחיר הסופי הוא מה שאמזון מראה בקופה: אם הסכום עבר את $75, אל תשלמו — "
-                "פצלו את ההזמנה (בהפרש של 3 ימים).")
+        note = ("⚠️ המחירים באמזון זזים הרבה, ואני לא יכול לראות מחירים חיים מכאן — "
+                "לכן על כל חבילה מופיע טווח מחירים, תאריך הבדיקה ומרווח ביטחון מתחת "
+                "לתקרת ה-$75. <strong>לפני התשלום, בדקו את הסכום בסל באמזון.</strong> "
+                "אם הוא גלש מעל $75, הורידו את הפריט הזול ביותר או פצלו את ההזמנה "
+                "(בהפרש של 3 ימים) — מעל התקרה משלמים 18% מע\"מ על הכל. "
+                "ודאו גם שכל פריט נשלח לישראל במידה המדויקת שלכם: הזכאות למשלוח "
+                "משתנה לפי מידה (למשל, המעיל שלמעלה נשלח במידה L אבל לא ב-M, "
+                "נכון לבדיקה האחרונה שלנו).")
     return f"""
 <section class="wrapper style1 tool-wrap kits-wrap" id="kits">
   <div class="inner">
     <h2>{title}</h2>
     <p>{sub}</p>
     <div class="kits">{cards}</div>
-    <p class="price-note">{note}</p>
+    <p class="price-note checkout-warn">{note}</p>
   </div>
 </section>"""
 
@@ -540,14 +548,18 @@ def products_page(lang="he"):
         singles_note = ('Heads up: a single item under $49 may not get free shipping to Israel, '
                         'and prices here are ranges with the date I checked them — the final price '
                         'is on Amazon. For most people the <a href="index.html#kits">packages</a> '
-                        'work out better: one order, free shipping, no VAT.')
+                        'work out better: one order, free shipping, no VAT. Either way, check the cart '
+                        'total before paying — if it drifted over $75, remove the cheapest item '
+                        'or split the order 3 days apart.')
     else:
         crumb, h1 = "ראשי", "פריטים בודדים"
         lead = "מעדיפים לבחור פריט-פריט? אלה אותם מעילים, מכנסיים, משקפיים וקסדות שבחבילות, כל אחד לבד."
         singles_note = ('שימו לב: פריט בודד מתחת ל-$49 עלול לא לכלול משלוח חינם לישראל, '
                         'והמחירים כאן הם טווחים עם תאריך הבדיקה — המחיר הסופי באמזון. '
                         'לרוב האנשים <a href="index.html#kits">החבילות</a> משתלמות יותר: '
-                        'הזמנה אחת, משלוח חינם, בלי מע\"מ.')
+                        'הזמנה אחת, משלוח חינם, בלי מע\"מ. בכל מקרה, בדקו את סכום הסל לפני התשלום — '
+                        'אם הוא גלש מעל $75, הורידו את הפריט הזול ביותר או פצלו את ההזמנה '
+                        'בהפרש של 3 ימים.')
     return f"""
 <section class="wrapper style1 tool-head" id="items">
   <div class="inner">
