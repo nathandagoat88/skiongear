@@ -41,7 +41,7 @@ AUTHOR_NAME = CONFIG.get("author_name", SITE_NAME)
 AUTHOR_EMAIL = CONFIG.get("author_email", "")
 
 DISCLOSURE_SHORT = (
-    "הקישורים לאמזון באתר הם קישורי שותפים: אם תקנו דרכם, אני מקבל עמלה קטנה, "
+    "הקישורים לאמזון באתר הם קישורי שותפים: אם תקנו דרכם, האתר מקבל עמלה קטנה, "
     "בלי שום תוספת למחיר שלכם."
 )
 AMAZON_STATEMENT = "As an Amazon Associate I earn from qualifying purchases."
@@ -276,25 +276,19 @@ def sticky_bar(pre, lang="he"):
 
 
 def author_box(pre):
-    mail = (f' · <a href="mailto:{html.escape(AUTHOR_EMAIL)}" dir="ltr">{html.escape(AUTHOR_EMAIL)}</a>'
-            if AUTHOR_EMAIL else "")
     return f"""<aside class="author-box">
-  <img class="author-photo" src="{pre}assets/img/natan.svg" alt="{html.escape(AUTHOR_NAME)}" width="320" height="320" loading="lazy">
   <div class="author-box-text">
-  <p class="author-name">נכתב על ידי {html.escape(AUTHOR_NAME)}</p>
-  <p>גולש סקי מבית שמש, עם כמה עונות ניסיון בניו המפשייר (ארה״ב), גודאורי (גאורגיה) ובורובץ (בולגריה). כותב את מדריכי skiongear בעברית כדי שישראלים יוכלו להצטייד לסקי מאמזון בלי לשלם מע״מ מיותר. <a href="{pre}about.html">עוד עליי ועל האתר</a>{mail}</p>
+  <p class="author-name">מאת צוות SkiOnGear</p>
+  <p>מדריכי SkiOnGear בעברית עוזרים לישראלים להצטייד לסקי מאמזון בלי לשלם מע״מ מיותר: חבילות מוכנות בין $50 ל-$75 ומחשבון שמפצל סלים להזמנות מתחת לתקרה. <a href="{pre}about.html">עוד על האתר</a></p>
   </div>
 </aside>"""
 
 
 def author_box_en(pre):
-    mail = (f' · <a href="mailto:{html.escape(AUTHOR_EMAIL)}">{html.escape(AUTHOR_EMAIL)}</a>'
-            if AUTHOR_EMAIL else "")
     return f"""<aside class="author-box">
-  <img class="author-photo" src="{pre}assets/img/natan.svg" alt="Natan Akselrud" width="320" height="320" loading="lazy">
   <div class="author-box-text">
-  <p class="author-name">Written by Natan Akselrud</p>
-  <p>A skier from Beit Shemesh, with several seasons of experience in New Hampshire (USA), Gudauri (Georgia) and Borovets (Bulgaria). I write the skiongear guides so Israelis can gear up for skiing from Amazon without paying unnecessary VAT. <a href="{pre}en/about.html">More about me and the site</a>{mail}</p>
+  <p class="author-name">By the SkiOnGear team</p>
+  <p>SkiOnGear guides help Israelis gear up for skiing from Amazon without paying unnecessary VAT: ready packages around $50–$75 and a calculator that splits carts into under-the-cap orders. <a href="{pre}en/about.html">More about the site</a></p>
   </div>
 </aside>"""
 
@@ -646,7 +640,7 @@ def main():
             "@context": "https://schema.org", "@type": "Article",
             "headline": post["title"], "description": post["description"],
             "inLanguage": "he", "dateModified": iso_date(post),
-            "author": {"@type": "Person", "name": AUTHOR_NAME, "url": f"{BASE_URL}/about.html",
+            "author": {"@type": "Organization", "name": "SkiOnGear", "url": f"{BASE_URL}/about.html",
                        "sameAs": [IG]},
             "publisher": {"@type": "Organization", "name": SITE_NAME},
             "mainEntityOfPage": f"{BASE_URL}/posts/{post['slug']}.html",
@@ -774,7 +768,7 @@ def main():
             "@context": "https://schema.org", "@type": "Article",
             "headline": post["title"], "description": post["description"],
             "inLanguage": "en", "dateModified": iso_date(post),
-            "author": {"@type": "Person", "name": "Natan Akselrud", "url": f"{BASE_URL}/en/about.html",
+            "author": {"@type": "Organization", "name": "SkiOnGear", "url": f"{BASE_URL}/en/about.html",
                        "sameAs": [IG]},
             "publisher": {"@type": "Organization", "name": SITE_NAME},
             "mainEntityOfPage": f"{BASE_URL}/en/posts/{post['slug']}.html",
