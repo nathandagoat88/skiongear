@@ -98,7 +98,7 @@ Don't add gloves, layers, boots or accessories back.
 
 ## Current work
 
-- Bermi: checkout-warning + variant-shipping follow-up (branch checkout-warning-variants); trust + design pass merged as PR #23 (branch trust-design-pass) — owner said the site "looks scammy"; author photo/voice up front (assets/img/natan.svg, SVG-wrapped crop of owner's profile photo), honest affiliate + price-range labeling near the top, packages as hero, single items visually secondary, price ranges re-checked 23 Dec 2026 against public sources and package totals re-buffered under $75. Full-auto except spending, merges on green checks.
+- Bermi: de-linking personal identity from the site at owner request (branch delink-personal-identity) — name/photo/personal email off, brand voice only, contact via Instagram. Previous: checkout-warning + variant-shipping follow-up (branch checkout-warning-variants); trust + design pass merged as PR #23 (branch trust-design-pass) — owner said the site "looks scammy"; author photo/voice up front (assets/img/natan.svg, SVG-wrapped crop of owner's profile photo), honest affiliate + price-range labeling near the top, packages as hero, single items visually secondary, price ranges re-checked 23 Dec 2026 against public sources and package totals re-buffered under $75. Full-auto except spending, merges on green checks.
 
 ## Known to-dos
 
@@ -191,3 +191,4 @@ Don't add gloves, layers, boots or accessories back.
   Variant eligibility for other items could not be verified from public
   sources (Amazon blocks live reads) — labeled as check-your-size, not claimed.
   docs/ hand-mirrored again; asset hash bumped. (Bermi, full-auto grant)
+- 2026-12-23 — De-linking personal identity (owner request: "I don't want it linked to me"): author name/photo and personal email removed from home, About (HE+EN), guide author boxes, footers and structured data (Person → Organization SkiOnGear); brand voice throughout; contact is Instagram @skiongear.co only. docs/ hand-mirrored to match source. (Bermi, full-auto grant)
